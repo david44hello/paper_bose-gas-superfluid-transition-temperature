@@ -1,0 +1,693 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Dilute Three-Dimensional Bose Gases Become Superfluid at the Ideal-Gas Condensation Temperature, to Leading Order}, pdfauthor={Dave Goel}}
+\setlength{\emergencystretch}{2em}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\title[Dilute Bose gases become superfluid at the condensation temperature]{Dilute Three-Dimensional Bose Gases Become Superfluid at the Ideal-Gas Condensation Temperature, to Leading Order}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B10; Secondary 82B26, 82B21, 60K35}
+\keywords{dilute Bose gas, superfluidity, superfluid fraction, Bose--Einstein condensation, winding number, random loop representation}
+
+\begin{document}
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$First version: December 17, 2026.\footnotemark[1]\quad This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We determine, to leading order in the dilute limit, the superfluid transition temperature of the three-dimensional Bose gas on periodic tori in the canonical ensemble, both for hard spheres and for bounded measurable nonnegative radial finite-range pair potentials with positive scattering length. Let $T_{\mathrm{id}}(\rho) = 4\pi (\rho / \zeta(3/2))^{2/3}$ be the ideal-gas Bose--Einstein condensation temperature at density $\rho$ (in units $\hbar = 2m = k_B = 1$), and let $f_s(N, L, T)$ be the finite-volume superfluid fraction, defined by the free-energy curvature under a boundary phase twist (equivalently, by the Pollock--Ceperley winding-number variance). We prove that for every fixed $\varepsilon \in (0, 1)$ and all sufficiently small fixed densities $\rho > 0$: (a) at every fixed $0 < T \le (1 - \varepsilon) T_{\mathrm{id}}(\rho)$, $\liminf_{L \to \infty,\, N/L^3 \to \rho} f_s(N, L, T) > 0$; and (b) at every fixed $T \ge (1 + \varepsilon) T_{\mathrm{id}}(\rho)$, $f_s(N, L, T)$ decays exponentially in $L$, so its thermodynamic limit is zero. Hence the lower and upper superfluid transition temperatures $T_s^\pm(\rho)$, defined through the $\liminf$ and $\limsup$ of $f_s$, satisfy $T_s^\pm(\rho)/T_{\mathrm{id}}(\rho) \to 1$ as $\rho \downarrow 0$, with no assumption of monotonicity in $T$ or uniqueness of a critical temperature at fixed density. Combined with Price's theorem that the interacting gas condenses at every fixed $T \le (1 - \varepsilon) T_{\mathrm{id}}(\rho)$ and at no fixed $T \ge (1 + \varepsilon) T_{\mathrm{id}}(\rho)$, this shows that superfluidity and Bose--Einstein condensation set in at the same temperature to leading order. Previously, Aronow and Lopatto proved, for hard spheres, a positive superfluid fraction (with the explicit lower bound $c(\rho a^3)^{3/8}$) below a temperature $T_*$ with $T_*/T_{\mathrm{id}}(\rho) \to 0$ as $\rho \downarrow 0$, and exponential vanishing for $T \ge (1 + \varepsilon)\zeta(3/2)^{2/3} T_{\mathrm{id}}(\rho) \approx 1.897(1 + \varepsilon) T_{\mathrm{id}}(\rho)$. Part (b) follows from Price's canonical cycle estimate above $T_{\mathrm{id}}$, made uniform in temperature, combined with the free winding weight of cycles. For part (a), building on Price's positive arm-interaction expansion and multiscale portal hierarchy, the folded random skeleton of OpenAI, and its translated closed-route version by Aronow and Lopatto, our key new ingredient is a conditional winding-variance coupling taken before the pairing of incoming and outgoing arms is exposed; it leaves Price's environment conditioning intact and so sidesteps the apparent circularity that Aronow and Lopatto resolve by a route-stability argument. To the extent permitted by Lean 4 (Mathlib), these results are formalized in Lean.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (all times UTC).\\
+2026-12-18, 03:05 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25365813}{doi:10.5281/zenodo.25365813} (latest version at \href{https://doi.org/10.5281/zenodo.25365812}{doi:10.5281/zenodo.25365812}); GitHub (tag v1, with the Lean 4 formalization): \url{https://github.com/david44hello/paper_bose-gas-superfluid-transition-temperature}}
+\footnotetext[2]{Core structural results of this paper are formalized in Lean 4 with zero custom axioms, checked with lake comparator using nanoda 0.4.32; Lean source: \url{https://github.com/david44hello/paper_bose-gas-superfluid-transition-temperature/tree/v1/lean} (Details: Theorem 1.1 and the two transition-temperature limits in Corollary 1.2 follow in Lean from explicit inputs, namely the winding identities and bounds, the conditional decomposition and coupled-law estimates, the partition ratio (5.1) and the cycle-expansion bound. The construction of the many-body model and its routing and coupling arguments remain outside the formalization).}
+\setcounter{footnote}{2}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+A central question in quantum statistical mechanics is whether a three-dimensional continuum interacting Bose gas undergoes a superfluid phase transition in the thermodynamic limit at nonzero temperature, and where that transition lies relative to the ideal-gas Bose--Einstein condensation temperature. In the dilute limit $\rho a^3 \ll 1$, where $\rho$ is the particle density and $a > 0$ is the $s$-wave scattering length, physical theory predicts that the superfluid transition temperature $T_s(\rho)$ approaches the ideal-gas critical temperature $T_{\mathrm{id}}(\rho)$ to leading order and coincides asymptotically with the onset of macroscopic occupation of the zero-momentum orbital.
+
+For decades, rigorous continuum results in the fixed-interaction thermodynamic limit were confined to representative milestones such as thermodynamic free-energy asymptotics \cite{Sei08,Yin10}, alongside Gross--Pitaevskii scaling limits at zero temperature \cite{LSY02} and positive temperature (e.g., trapped condensates \cite{DSY19} and homogeneous Gross--Pitaevskii gases). Very recently, three breakthroughs transformed the fixed-interaction positive-temperature continuum theory: OpenAI \cite{OAI26} proved Bose--Einstein condensation (BEC) at a strictly positive temperature in the dilute three-dimensional hard-sphere gas; Aronow and Lopatto \cite{AL26} proved strictly positive superfluid stiffness and nonclassical rotational inertia for three-dimensional dilute hard spheres at low temperatures $0 < T < T_*$ with $T_* \asymp (\rho a^3)^{1/3} (\log(1/(\rho a^3)))^{-1} T_{\mathrm{id}}$ (Equation~(1.11) and Theorems~1.1--1.2 of \cite{AL26}, giving a lower bound $\ge c(\rho a^3)^{3/8}$) together with exponential vanishing of the superfluid fraction for $T \ge (1+\varepsilon)\zeta(3/2)^{2/3} T_{\mathrm{id}} \approx 1.897(1+\varepsilon) T_{\mathrm{id}}$ \cite[Theorem~1.5]{AL26}; and Price \cite{Pri26} proved that the canonical condensate fraction converges in mean square to the ideal-gas curve $[1 - (T/T_{\mathrm{id}})^{3/2}]_+$ uniformly over all $T > 0$ for both hard spheres and general bounded nonnegative finite-range radial pair potentials.
+
+Nevertheless, the location of the superfluid phase transition remained open: positive-temperature superfluidity was unknown for soft repulsive pair potentials and throughout the intermediate subcritical window $[T_*, T_{\mathrm{id}})$, while exponential vanishing of the superfluid fraction was unknown in the supercritical interval $(T_{\mathrm{id}}, \zeta(3/2)^{2/3} T_{\mathrm{id}}]$. The purpose of this paper is to close both gaps simultaneously to leading order at every fixed relative margin $\varepsilon \in (0, 1)$, for hard spheres and general finite-range repulsive pair potentials. We state explicitly at the outset that our proofs in Sections~\ref{sec:subcritical}--\ref{sec:supercritical} build upon the recent preprints \cite{Pri26,AL26,OAI26} taken as established inputs.
+
+\subsection{The model and main theorem}\label{sec:model}
+
+We work in units $\hbar = 2m = k_B = 1$ on the three-dimensional periodic torus $\Lambda_L = (\R / L\Z)^3$ of side length $L > 0$, with Euclidean torus distance $d_L$. Following \cite[Section~1]{Pri26}, we fix a pair interaction of one of the following two types:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+ \item \emph{Hard spheres} of exclusion diameter $a > 0$: the $N$-particle configuration space is
+ \[
+  \Omega_{N,L,a} = \bigl\{(x_1,\dots,x_N) \in \Lambda_L^N : d_L(x_i, x_j) > a \text{ for all } i \ne j\bigr\},
+ \]
+ and the untwisted Hamiltonian $H_{N,L}$ is the Dirichlet Laplacian $-\sum_{j=1}^N \Delta_j$ on the symmetric subspace $L^2_{\mathrm{sym}}(\Omega_{N,L,a})$ with form domain $H^1_{0,\mathrm{sym}}(\Omega_{N,L,a})$.
+ \item \emph{Soft repulsive pair potentials}: a fixed bounded, measurable, nonnegative, radial, finite-range potential $v : \R^3 \to [0, \infty)$ that is nonzero on a set of positive Lebesgue measure, with range $R_0 > 0$ (so $v(x) = 0$ for $|x| > R_0$) and strictly positive $s$-wave scattering length $a > 0$, defined via the zero-energy scattering equation $(-2\Delta + v) f = 0$ with $f(x) = 1 - a/|x|$ for $|x| > R_0$. For $L > 2 R_0$, the untwisted Hamiltonian is
+ \[
+  H_{N,L} = -\sum_{j=1}^N \Delta_j + \sum_{1 \le i < j \le N} v\bigl(x_i - x_j\bigr)
+ \]
+ on $L^2_{\mathrm{sym}}(\Lambda_L^N)$, where $v(x_i - x_j)$ is evaluated at the minimal-norm torus representative of $x_i - x_j$.
+\end{enumerate}
+
+For a phase-twist angle $\theta \in \R$ along the first coordinate direction $e_1 = (1,0,0)$, the twisted Hamiltonian is defined by replacing $-i\nabla_j$ with $-i\nabla_j - (\theta/L) e_1$:
+\begin{equation}\label{eq:twisted-H}
+ H_{N,L}(\theta) = \sum_{j=1}^N \Bigl(-i\nabla_j - \frac{\theta}{L} e_1\Bigr)^2 + V_{N,L},
+\end{equation}
+acting on $L^2_{\mathrm{sym}}(\Omega_{N,L,a})$ with Dirichlet boundary conditions in the hard-sphere case ($V_{N,L} = 0$) and on $L^2_{\mathrm{sym}}(\Lambda_L^N)$ with $V_{N,L} = \sum_{i<j} v(x_i - x_j)$ in the soft-potential case. At temperature $T > 0$, the twisted canonical partition function and free energy are
+\[
+ Z_{N,L}(T, \theta) = \Tr\bigl(e^{-H_{N,L}(\theta)/T}\bigr), \qquad F_{N,L}(T, \theta) = -T \log Z_{N,L}(T, \theta).
+\]
+Following Fisher, Barber, and Jasnow \cite{FBJ73} and Pollock and Ceperley \cite{PC87} (see also \cite{LSY02,AL26}), the finite-volume canonical periodic-box superfluid fraction is defined by the free-energy curvature at $\theta = 0$ normalized by the bare kinetic curvature $2N/L^2$:
+\begin{equation}\label{eq:fs-def}
+ f_s(N, L, T) := \frac{L^2}{2 N} \left.\frac{\partial^2 F_{N,L}(T, \theta)}{\partial \theta^2}\right|_{\theta = 0}.
+\end{equation}
+The ideal-gas Bose--Einstein condensation temperature at density $\rho > 0$ in our units is
+\begin{equation}\label{eq:Tid-def}
+ T_{\mathrm{id}}(\rho) := 4\pi \Bigl(\frac{\rho}{\zeta(3/2)}\Bigr)^{2/3}, \qquad \zeta(3/2) = \sum_{k=1}^\infty k^{-3/2}.
+\end{equation}
+
+Our main result locates the superfluid transition temperature to leading order in the dilute limit for both interaction classes.
+
+\begin{theorem}[Asymptotically exact superfluid transition temperature]\label{thm:main}
+Fix an interaction of type \textup{(i)} or \textup{(ii)} above with scattering length $a > 0$, and fix $\varepsilon \in (0, 1)$. There exists $\rho_0 = \rho_0(v, \varepsilon) > 0$ \textup{(}or $\rho_0(a, \varepsilon) > 0$ for hard spheres\textup{)} such that for every fixed density $0 < \rho < \rho_0$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+ \item For every fixed temperature $T$ with $0 < T \le (1 - \varepsilon) T_{\mathrm{id}}(\rho)$,
+ \begin{equation}\label{eq:main-sub}
+  \liminf_{\substack{L \to \infty \\ N/L^3 \to \rho}} f_s(N, L, T) > 0.
+ \end{equation}
+ \item For every fixed temperature $T \ge (1 + \varepsilon) T_{\mathrm{id}}(\rho)$, there exist constants $C, \gamma > 0$ \textup{(}depending on the interaction, $\rho$, and $T$\textup{)} such that for every sequence $(N, L)$ with $N/L^3 \to \rho$ and all sufficiently large $L$ along the sequence,
+ \begin{equation}\label{eq:main-sup}
+  0 \le f_s(N, L, T) \le C L^5 e^{-\gamma L},
+ \end{equation}
+ and in particular $\lim_{L \to \infty,\, N/L^3 \to \rho} f_s(N, L, T) = 0$.
+\end{enumerate}
+\end{theorem}
+
+Because Theorem~\ref{thm:main} supplies a single density threshold $\rho_0$ uniform across the subcritical interval $(0, (1-\varepsilon)T_{\mathrm{id}}]$ and supercritical half-line $[(1+\varepsilon)T_{\mathrm{id}}, \infty)$ for each fixed $\varepsilon \in (0, 1)$ (while the positive lower bound and finite-volume threshold in \eqref{eq:main-sub}--\eqref{eq:main-sup} may depend on the fixed temperature $T$), it immediately fixes the asymptotic critical temperature without requiring any assumption that $f_s$ is monotone in $T$.
+
+\begin{corollary}[Asymptotic critical temperature and coincidence with BEC]\label{cor:Tc}
+For each fixed density $\rho > 0$ \textup{(}small enough that $\Omega_{N,L,a}$ is nonempty for large $L$\textup{)}, define the lower and upper thermodynamic superfluid transition temperatures by
+\begin{align*}
+ T_s^-(\rho) &:= \sup\Bigl\{T_0 > 0 : \liminf_{\substack{L \to \infty \\ N/L^3 \to \rho}} f_s(N, L, T) > 0 \text{ for all } T \in (0, T_0]\Bigr\}, \\
+ T_s^+(\rho) &:= \sup\Bigl\{T > 0 : \limsup_{\substack{L \to \infty \\ N/L^3 \to \rho}} f_s(N, L, T) > 0\Bigr\},
+\end{align*}
+with $\sup \varnothing = 0$. Then for every interaction of type \textup{(i)} or \textup{(ii)},
+\begin{equation}\label{eq:Tc-limit}
+ \lim_{\rho \downarrow 0} \frac{T_s^-(\rho)}{T_{\mathrm{id}}(\rho)} = \lim_{\rho \downarrow 0} \frac{T_s^+(\rho)}{T_{\mathrm{id}}(\rho)} = 1.
+\end{equation}
+In particular, for every $\varepsilon \in (0, 1)$ and all sufficiently small $\rho > 0$, the canonical Gibbs state exhibits simultaneously a strictly positive superfluid fraction and macroscopic Bose--Einstein condensation \textup{(}in the sense of \cite[Corollary~2]{Pri26}\textup{)} at every fixed $0 < T \le (1-\varepsilon)T_{\mathrm{id}}(\rho)$, and neither superfluidity nor condensation at every fixed $T \ge (1+\varepsilon)T_{\mathrm{id}}(\rho)$.
+\end{corollary}
+
+\begin{remark}[Scope and relation to prior work]\label{rem:scope}
+Theorem~\ref{thm:main} extends \cite[Theorems~1.1 and~1.5]{AL26} in temperature range and interaction class: from hard spheres in $(0, T_*) \cup [(1+\varepsilon)\zeta(3/2)^{2/3}T_{\mathrm{id}}, \infty)$ to both hard spheres and bounded finite-range repulsive pair potentials across $(0, (1-\varepsilon)T_{\mathrm{id}}] \cup [(1+\varepsilon)T_{\mathrm{id}}, \infty)$. We do not recover the explicit quantitative lower bound $c_1(\rho a^3)^{3/8}$ of \cite[Theorem~1.1]{AL26} on $(0, T_*)$, nor the explicit density condition $\rho a^3 \le (\varepsilon/100)^3$ and temperature-uniform exponential decay rate of \cite[Theorem~1.5]{AL26}; our threshold $\rho_0$ is non-explicit and our lower bound in \eqref{eq:main-sub} and rate in \eqref{eq:main-sup} may depend on $\rho$ and $T$. Establishing the predicted sharp limiting superfluid fraction $[1 - (T/T_{\mathrm{id}})^{3/2}]_+$, the predicted $O(a\rho^{1/3})$ shift of the critical temperature, or nonclassical rotational inertia in general hard-wall containers up to $T_{\mathrm{id}}$ remains outside the scope of this work.
+\end{remark}
+
+\subsection{Overview of the proof}\label{sec:overview}
+
+The proof of Theorem~\ref{thm:main} combines four ingredients.
+
+First, in Section~\ref{sec:winding}, we pass to the rescaled units of \cite[Equation~(2)]{Pri26} and prove self-containedly for both hard spheres and bounded measurable nonnegative pair potentials the exact Pollock--Ceperley winding-variance identity \cite{PC87} $f_s = S^2 \Var(W) / (2c\beta N)$ together with the twisted partition-function representation and universal sub-Gaussian bound $\E[e^{t W}] \le \exp(c\beta N t^2 / S^2)$ (Lemma~\ref{lem:winding}), using the simultaneous bridge-shear identity of \cite[Theorem~3.10 and Proposition~3.14]{AL26} and analytic continuation. Thus \eqref{eq:main-sub} reduces to proving $\Var(W) \ge c(u, \beta) S$ along dilute subsequences at fixed density and temperature.
+
+Second, in Section~\ref{sec:routes}, we give a self-contained closed-route proposition on the discrete torus $(\Z/n\Z)^3$ (Proposition~\ref{prop:closed-routes}) adapting the translated folded winding-skeleton and $O(1/n)$ excess framework of \cite[Section~6]{AL26} (specifically Definition~6.4, Proposition~6.6(c), Proposition~6.15(a), and Corollary~6.19) and the $2^{-\ell/4}$ dyadic skeleton and exterior-shell detours of \cite[Section~8]{OAI26} (inspired by \cite{BPP98}). Adding an independent uniform transverse starting offset $V \in (\Z/n\Z)^2$ yields an $O(1/n)$ first ordered moment while aligned dyadic blocks preserve the $k^{-3/2}$ conditional density bound; a nondecreasing index monotonicity argument extracts a simple good cycle of exact vector winding $(1, 0, 0)$ satisfying $\E[\ind_{E_2}(e^{\kappa J_R} - 1)] \le C/n$, tailored directly to Price's portal hierarchy without requiring the route-stability step of \cite{AL26}.
+
+Third, in Section~\ref{sec:subcritical}, we present the main new contribution of the paper, coupling this closed coarse-grid route with Price's positive arm-interaction expansion and multiscale portal construction \cite[Sections~9--11]{Pri26}. The crucial structural observation (Lemma~\ref{lem:cond-var}) is that, after applying \cite[Lemma~10]{Pri26} to integrate out the $10r$-confined surviving arm interiors, conditioning on the event data $\cF$ containing all named free-mark positions \emph{but omitting the incoming--outgoing arm pairing} renders the incoming and outgoing bijections conditionally independent via the permanent factorization $C_\Xi = A_\Xi B_\Xi$ of \cite[Section~9.2]{Pri26}, whence $\Var(W) \ge \E\Var(X \mid \cF)$ for the free incoming winding contribution $X$. Working under Price's environment conditioning $\cE$ (which exposes the pairing), we refine our accepted coarse winding-one cycle down $J$ levels using \cite[Section~10, Steps~3--4]{Pri26}: because a simple closed cycle has no terminal blocks, the additive terminal charge in \cite[Equation~(76)]{Pri26} vanishes completely, yielding $\E[\ind_{E_2}(e^{\kappa_0 I} - 1)] \le C_0/n$ uniformly in $S$ and $J$ (Lemma~\ref{lem:multiscale}). Cyclically reassigning retained mark positions along the fine cycle then produces two coupled laws $L_0, L_1$ whose $\cF$-marginals coincide identically, whose expected incoming winding difference is $\E[X_1 - X_0] \ge 1/2$, and whose chi-square divergence obeys $\E[(L_i - 1)^2] \le C_0/n$ via the unpinned form of \cite[Equation~(80)]{Pri26} (Proposition~\ref{prop:L2-shift}). Because $\cE$ itself is held fixed throughout, the bad set and routing kernel are untouched, bypassing the apparent circularity and vulnerable-set / route-stability machinery of \cite[Section~2.6 and Lemma~6.16]{AL26}. Cauchy--Schwarz against $X - \E[X \mid \cF]$ immediately forces $\Var(W) \ge n/(16C_0) = \Omega_{u,\beta}(S)$.
+
+Finally, in Section~\ref{sec:supercritical}, we establish exponential vanishing above $(1+\varepsilon) T_{\mathrm{id}}$ directly from the $\beta$-uniform partition-function ratio bound $Z_{N-k}/Z_N \le C_1 z^k$ ($z \in (0,1)$) extracted from \cite[Section~2, Proposition~3, Steps~2--6]{Pri26} and the free cycle-winding weight in \cite[Equations~(5)--(6)]{Pri26}.
+
+\section{Rescaled Model and the Exact Winding-Variance Identity}\label{sec:winding}
+
+Following \cite[Equation~(2)]{Pri26}, set the mean interparticle spacing $\ell := \rho^{-1/3}$ and rescale coordinates by $x = \ell \tilde x$ onto the dimensionless periodic torus $\Lambda_S = (\R / S\Z)^3$, where
+\begin{equation}\label{eq:rescaling}
+\begin{aligned}
+ S &:= L \rho^{1/3}, \qquad c := \frac{1}{4\pi}, \qquad u := a \rho^{1/3}, \\
+ \beta &:= \frac{4\pi \rho^{2/3}}{T}, \qquad b := \zeta(3/2)\beta^{-3/2} = \Bigl(\frac{T}{T_{\mathrm{id}}(\rho)}\Bigr)^{3/2}.
+\end{aligned}
+\end{equation}
+In these units, $N/L^3 \to \rho$ is equivalent to $N/S^3 \to 1$, the scaled interaction range is $R_0 \rho^{1/3}$ (and scaled exclusion diameter is $u$ for hard spheres), and $H_{N,L}(\theta)/T = \beta H_S(\theta)$, where (with the sign convention $-\theta e_1/L$ in \eqref{eq:twisted-H}, opposite to \cite{AL26} and equivalent by reflection symmetry $x \mapsto -x$)
+\begin{equation}\label{eq:rescaled-H}
+ H_S(\theta) := c \sum_{j=1}^N \Bigl(-i\nabla_{\tilde x_j} - \frac{\theta}{S} e_1\Bigr)^2 + \widetilde V_{N,S},
+\end{equation}
+with $\widetilde V_{N,S} = 0$ on the rescaled hard-sphere domain $\Omega_{N,S,u}$ in case~(i) and $\widetilde V_{N,S}(\tilde X) = c\ell^2 \sum_{i<j} v(\ell(\tilde x_i - \tilde x_j))$ in case~(ii). Since $c\beta = \rho^{2/3}/T = (\ell^2 T)^{-1}$, the free heat kernel of $e^{-\beta c (-\Delta)}$ on $\R^3$ is
+\begin{equation}\label{eq:heat-kernel}
+ g_\beta(y) = \beta^{-3/2} \exp\Bigl(-\frac{\pi |y|^2}{\beta}\Bigr), \qquad y \in \R^3,
+\end{equation}
+with variance $2c\beta = \beta/(2\pi)$ per coordinate.
+
+In the symmetrized Feynman--Kac representation of $Z_N := \Tr(e^{-\beta H_S(0)})$ (see \cite[Equation~(5)]{Pri26} and \cite[Section~3.2]{AL26}), a configuration consists of a permutation $\pi \in \mathfrak{S}_N$, starting positions $x_1, \dots, x_N \in \Lambda_S$, and $N$ continuous torus Brownian bridges $\omega_j : [0, \beta] \to \Lambda_S$ from $x_j$ to $x_{\pi(j)}$ with generator $c\Delta$, weighted by the nonnegative interaction factor
+\[
+ W_{\mathrm{int}}(\omega_1,\dots,\omega_N) = \begin{cases}
+  \ind\{\inf_{t \in [0,\beta]} d_S(\omega_i(t),\omega_j(t)) > u \ \forall i \ne j\}, & \text{case (i)}, \\
+  \exp\Bigl(-\int_0^\beta \widetilde V_{N,S}(\omega_1(t),\dots,\omega_N(t))\dd t\Bigr), & \text{case (ii)}.
+ \end{cases}
+\]
+Each bridge $\omega_j$ lifts uniquely (up to a global shift in $S\Z^3$) to a continuous path $\tilde\omega_j : [0, \beta] \to \R^3$, with well-defined lifted displacement $\Delta(\omega_j) := \tilde\omega_j(\beta) - \tilde\omega_j(0) \in \R^3$. Because the endpoints $\{x_{\pi(j)}\}$ coincide with $\{x_j\}$ as an unordered multiset, the total first-coordinate winding number
+\begin{equation}\label{eq:winding-def}
+ W := \frac{1}{S} \sum_{j=1}^N \Delta(\omega_j) \cdot e_1
+\end{equation}
+is an integer almost surely under the canonical Feynman--Kac path probability measure $\PP_{\beta,N,S}$.
+
+\begin{lemma}[Exact winding-variance identity and sub-Gaussian bound]\label{lem:winding}
+Fix $N \ge 1$, $S > 0$ \textup{(}with $\Omega_{N,S,u}$ nonempty in case~\textup{(i)} and $S > 2 R_0 \rho^{1/3}$ in case~\textup{(ii)}\textup{)}, and $\beta > 0$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+ \item For every $\theta \in \R$, the twisted partition function satisfies
+ \begin{equation}\label{eq:Z-theta}
+  \frac{Z_{N,L}(T, \theta)}{Z_{N,L}(T, 0)} = \E_{\beta,N,S}\bigl[e^{i\theta W}\bigr].
+ \end{equation}
+ \item For every $t \in \R$, the moment generating function of $W$ obeys the universal sub-Gaussian upper bound
+ \begin{equation}\label{eq:subgaussian}
+  \E_{\beta,N,S}\bigl[e^{t W}\bigr] \le \exp\Bigl(\frac{c\beta N t^2}{S^2}\Bigr).
+ \end{equation}
+ \item The finite-volume superfluid fraction \eqref{eq:fs-def} satisfies the exact identity \textup{(}writing $\beta_{\mathrm{ph}} := 1/T$\textup{)}
+ \begin{equation}\label{eq:fs-winding}
+  0 \le f_s(N, L, T) = \frac{L^2 \Var_{\beta,N,S}(W)}{2 \beta_{\mathrm{ph}} N} = \frac{S^2 \Var_{\beta,N,S}(W)}{2 c \beta N} \le 1.
+ \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We establish part~(ii) first by adapting the simultaneous bridge-shear argument of \cite[Theorem~3.10, Lemma~3.13, and proof of Proposition~3.14]{AL26}, originally established for hard spheres, to both interaction classes considered here, deduce part~(i) by analytic continuation from the imaginary axis, and then obtain part~(iii) by differentiating at $\theta = 0$.
+
+For any $t \in \R$, set $v := 2 c \beta (t/S) e_1 \in \R^3$. Since $4\pi c = 1$, completing the square in the free heat kernel \eqref{eq:heat-kernel} gives, for every $d = (d_1, d_2, d_3) \in \R^3$,
+\[
+ g_\beta(d)\, e^{t d_1 / S}
+ = \beta^{-3/2} \exp\Bigl(-\frac{|d|^2}{4c\beta} + \frac{t d_1}{S}\Bigr)
+ = e^{c\beta t^2 / S^2} g_\beta(d - v).
+\]
+Under the untwisted Feynman--Kac representation of $Z_N = \Tr(e^{-\beta H_S(0)})$, apply the simultaneous linear shear $\tilde\omega_j(s) \mapsto \tilde\omega_j(s) - (s/\beta) v$ ($s \in [0, \beta]$, $j = 1, \dots, N$) to all $N$ lifted Brownian bridges. Subtracting the deterministic linear drift $(s/\beta)v$ transforms a free Brownian bridge of duration $\beta$ from $x$ to $y$ into a free Brownian bridge from $x$ to $y - v$ with identical centered law, and preserves every interparticle difference $(\tilde\omega_i(s) - (s/\beta)v) - (\tilde\omega_j(s) - (s/\beta)v) = \tilde\omega_i(s) - \tilde\omega_j(s)$ identically for all $s \in [0, \beta]$ and $i \ne j$. Consequently, the interaction factor $W_{\mathrm{int}}$ is identically preserved in both case~(i) and case~(ii). Writing $\tau_z X := (x_1 + z, \dots, x_N + z) \bmod S\Z^3$ and denoting by $K_s^{\mathrm{sym}}(X, Y)$ the bosonic integral kernel of $e^{-s H_S(0)}$ on $L^2_{\mathrm{sym}}$ (given by the symmetrized Feynman--Kac bridge integral over $\Omega_{N,S,u}$ in case~(i) and $\Lambda_S^N$ in case~(ii)), summing over $\pi \in \mathfrak{S}_N$ and all winding shifts yields
+\[
+ Z_N \E_{\beta,N,S}\bigl[e^{t W}\bigr]
+ = e^{c\beta N t^2 / S^2} \int K_\beta^{\mathrm{sym}}(X, \tau_{-v} X)\dd X.
+\]
+Define the unitary translation operator $(T_z \psi)(X) := \psi(\tau_{-z} X)$ on $L^2_{\mathrm{sym}}$. Because $e^{-\beta H_S(0)}$ is trace class, the self-adjoint operator $A := e^{-(\beta/2) H_S(0)}$ on $L^2_{\mathrm{sym}}$ is Hilbert--Schmidt with real symmetric kernel $K_{\beta/2}^{\mathrm{sym}}(X, Y)$, and $A T_{-v}$ is Hilbert--Schmidt with kernel $K_{\beta/2}^{\mathrm{sym}}(X, \tau_{-v} Y)$. By the Hilbert--Schmidt trace formula and the semigroup concatenation identity (exactly as in \cite[proof of Proposition~3.14]{AL26}),
+\begin{align*}
+ \int K_\beta^{\mathrm{sym}}(X, \tau_{-v} X)\dd X
+ &= \iint K_{\beta/2}^{\mathrm{sym}}(X, Y) K_{\beta/2}^{\mathrm{sym}}(Y, \tau_{-v} X)\dd Y\dd X \\
+ &= \Tr\bigl(A \cdot (A T_{-v})\bigr)
+ = \Tr\bigl(e^{-\beta H_S(0)} T_{-v}\bigr).
+\end{align*}
+
+Now expand \eqref{eq:rescaled-H} as
+\[
+ H_S(\theta) = H_S(0) - 2c \frac{\theta}{S} P_1 + c N \frac{\theta^2}{S^2}, \qquad P_1 := \sum_{j=1}^N (-i\partial_{\tilde x_{j,1}}).
+\]
+Translation invariance of both $\Omega_{N,S,u}$ and $\widetilde V_{N,S}$ implies that the unitary group $T_{z e_1} = e^{-i z P_1}$ commutes with $H_S(0)$ and preserves each finite-dimensional eigenspace of $H_S(0)$ (compare \cite[Lemma~3.13]{AL26}). Since $\Tr(e^{-(\beta/2) H_S(0)}) < \infty$ by comparison with noninteracting bosons on $\Lambda_S$, we may choose a joint orthonormal eigenbasis $\{\psi_\alpha\}$ of $(H_S(0), P_1)$ with eigenvalues $(E_\alpha, p_{\alpha,1})$, satisfying $T_{-v}\psi_\alpha = e^{i v_1 p_{\alpha,1}} \psi_\alpha$ with $v_1 = 2 c \beta t / S$. By Cauchy--Schwarz and $\widetilde V_{N,S} \ge 0$, we have $p_{\alpha,1}^2 \le N \sum_j \|\nabla_j \psi_\alpha\|_2^2 \le (N/c) E_\alpha$, so on any compact disk $|\theta| \le D$ each summand satisfies $|e^{-\beta E_\alpha} e^{2 c \beta (\theta/S) p_{\alpha,1}}| \le C(D, N, S, \beta) e^{-\beta E_\alpha / 2}$. Hence the spectral sum
+\[
+ \Phi(\theta) := e^{-c\beta N \theta^2 / S^2} \sum_\alpha e^{-\beta E_\alpha} e^{2 c \beta (\theta/S) p_{\alpha,1}}
+\]
+converges uniformly on compact subsets of $\mathbb{C}$ and defines an entire function of $\theta \in \mathbb{C}$ that equals $Z_{N,L}(T, \theta) = \Tr(e^{-\beta H_S(\theta)})$ for all $\theta \in \R$. Moreover, spatial reflection $x \mapsto -x$ preserves both $\Omega_{N,S,u}$ and the radial potential $\widetilde V_{N,S}$, commutes with $H_S(0)$, and maps $P_1 \mapsto -P_1$; thus the joint spectrum of $(H_S(0), P_1)$ is invariant under $p_{\alpha,1} \mapsto -p_{\alpha,1}$, whence $\Phi(\theta) = \Phi(-\theta)$ for all $\theta \in \mathbb{C}$. Evaluating the trace in the eigenbasis $\{\psi_\alpha\}$ therefore yields, for every $t \in \R$,
+\begin{equation}\label{eq:shear-spectral}
+ Z_N \E_{\beta,N,S}\bigl[e^{t W}\bigr]
+ = e^{c\beta N t^2 / S^2} \sum_\alpha e^{-\beta E_\alpha} e^{2 i c \beta (t/S) p_{\alpha,1}}
+ = \Phi(i t) = \Phi(-i t).
+\end{equation}
+Since $|e^{2 i c \beta (t/S) p_{\alpha,1}}| = 1$, \eqref{eq:shear-spectral} immediately gives
+\[
+ Z_N \E_{\beta,N,S}\bigl[e^{t W}\bigr] \le e^{c\beta N t^2 / S^2} \sum_\alpha e^{-\beta E_\alpha} = Z_N \exp\Bigl(\frac{c\beta N t^2}{S^2}\Bigr),
+\]
+proving part~(ii) (compare \cite[Theorem~1.3]{AL26} for hard spheres).
+
+For part~(i), let $Z^{[m]} := Z_N \PP_{\beta,N,S}(W = m) \ge 0$ ($m \in \Z$). By part~(ii), $\sum_{m \in \Z} e^{|t m|} Z^{[m]} \le Z_N (\E[e^{|t|W}] + \E[e^{-|t|W}]) < \infty$ for every $t \in \R$, so $\theta \mapsto \sum_{m \in \Z} e^{i\theta m} Z^{[m]} = Z_N \E_{\beta,N,S}[e^{i\theta W}]$ is an entire function of $\theta \in \mathbb{C}$. By \eqref{eq:shear-spectral}, this entire function agrees with the entire function $\Phi(\theta)$ on the entire imaginary axis $\theta = -i t$ ($t \in \R$). By the identity theorem, $\Phi(\theta) = Z_N \E_{\beta,N,S}[e^{i\theta W}]$ for all $\theta \in \mathbb{C}$; restricting to $\theta \in \R$ yields \eqref{eq:Z-theta} uniformly for both interaction classes.
+
+For part~(iii), \eqref{eq:subgaussian} guarantees that all moments of $W$ are finite and justifies differentiating \eqref{eq:Z-theta} twice at $\theta = 0$. Since $W \stackrel{d}{=} -W$, we have $\E[W] = 0$, so
+\[
+ \left.\frac{\partial^2}{\partial \theta^2}\right|_{\theta=0} \bigl(-\log Z_{N,L}(T,\theta)\bigr) = \Var_{\beta,N,S}(W).
+\]
+Multiplying by $T L^2 / (2N) = L^2 / (2\beta_{\mathrm{ph}} N)$ and using $T L^2 = (L^2 \rho^{2/3}) / (\rho^{2/3}/T) = S^2 / (c\beta)$ yields the equalities in \eqref{eq:fs-winding}. Finally, expanding both sides of \eqref{eq:subgaussian} to order $t^2$ as $t \to 0$ gives $\frac{1}{2}\Var(W) \le c\beta N / S^2$, hence $0 \le f_s(N,L,T) \le 1$.
+\end{proof}
+
+\section{Closed Good Routes with \texorpdfstring{$O(1/n)$}{O(1/n)} Exponential Encounter Excess}\label{sec:routes}
+
+Before turning to the many-body expansion of \cite{Pri26}, we prove the discrete percolation-routing proposition needed to transport marks around a noncontractible closed cycle on the coarse lattice $(\Z/n\Z)^3$ with an $O(1/n)$ encounter excess. This is a self-contained adaptation of the translated folded winding-skeleton and $O(1/n)$ excess framework of \cite[Section~6]{AL26} (specifically Definition~6.4, Proposition~6.6(c), Proposition~6.15(a), and Corollary~6.19) together with the $2^{-\ell/4}$ dyadic skeleton and exterior-shell detours of \cite[Section~8]{OAI26} (inspired by \cite{BPP98}), tailored to extract an exact unit winding vector $(1, 0, 0)$ and interface directly with Price's multiscale portal hierarchy without needing the route-stability step of \cite[Lemma~6.16]{AL26}.
+
+Let $\mathcal{L}_n := (\Z/n\Z)^3$ equipped with periodic $\ell_\infty$ distance $d$. For two simple oriented cycles $\pi, \pi'$ in $\mathcal{L}_n$ and an integer $R \ge 1$, define their range-$R$ encounter count
+\begin{equation}\label{eq:JR-def}
+ J_R(\pi, \pi') := \sum_{x \in \pi} \sum_{y \in \pi'} \ind\{d(x, y) \le R\},
+\end{equation}
+counting each vertex of a simple cycle once. A random bad subset $\mathcal{D} \subset \mathcal{L}_n$ satisfies the joint exponential bound with parameter $p \in (0, 1)$ if
+\begin{equation}\label{eq:bad-law}
+ \PP(A \subset \mathcal{D}) \le p^{|A|} \qquad \text{for every deterministic } A \subset \mathcal{L}_n
+\end{equation}
+(including $A = \varnothing$). Vertices in $\mathcal{L}_n \setminus \mathcal{D}$ are called \emph{good}.
+
+\begin{proposition}[Closed winding-one good cycles with $O(1/n)$ encounter excess]\label{prop:closed-routes}
+Fix an integer $R \ge 1$ and a rejection tolerance $\delta_{\mathrm{rej}} \in (0, 1)$. There exist constants $p_0 > 0$, $\kappa > 0$, $C < \infty$, and $n_0 \in \N$, depending only on $R$ and $\delta_{\mathrm{rej}}$, such that whenever $n \ge n_0$ and $\mathcal{D} \subset \mathcal{L}_n$ satisfies \eqref{eq:bad-law} with $p \le p_0$, there is a measurable randomized routing kernel (using auxiliary randomness independent of $\mathcal{D}$) that either rejects or outputs a simple nearest-neighbor oriented cycle $\pi$ of good vertices in $\mathcal{L}_n$ having exact winding vector $(1, 0, 0)$, with the following properties:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+ \item The unconditional probability of rejection is at most $\delta_{\mathrm{rej}}$.
+ \item For two draws $\pi, \pi'$ generated from the same realization of $\mathcal{D}$ using independent auxiliary randomness, writing $E_2$ for the event that both draws accept,
+ \begin{equation}\label{eq:L-excess}
+  \E\Bigl[\ind_{E_2}\bigl(e^{\kappa J_R(\pi, \pi')} - 1\bigr)\Bigr] \le \frac{C}{n}.
+ \end{equation}
+\end{enumerate}
+The constants $p_0, \kappa, C, n_0$ are independent of the joint law of $\mathcal{D}$ subject to \eqref{eq:bad-law}.
+\end{proposition}
+
+\begin{proof}
+We divide the proof into three steps: the folded translated skeleton, exterior-shell detours with exact unit-winding extraction, and the excess environment expansion.
+
+\medskip
+\noindent\textbf{Step 1: The folded translated skeleton and its $O(1/n)$ encounter excess.}
+Put $h := \lfloor n/2 \rfloor$. Let $(U^{(2)}_{\ell, k})_{\ell, k \ge 0}$ and $(U^{(3)}_{\ell, k})_{\ell, k \ge 0}$ be two independent arrays of independent random variables uniform on $[-1, 1]$, independent of $\mathcal{D}$. As in \cite[Section~8.1]{OAI26} (and \cite[Definition~6.4]{AL26}), define for each $j \in \{2, 3\}$ and $i \ge 1$,
+\[
+ v_i^{(j)} := c_0 \sum_{\ell = 0}^\infty 2^{-\ell/4} U^{(j)}_{\ell, \lfloor (i-1)/2^\ell \rfloor}, \qquad c_0 := \frac{1 - 2^{-1/4}}{2}, \qquad Z_t^{(j)} := \sum_{i=1}^t v_i^{(j)}, \qquad Z_0^{(j)} := 0.
+\]
+The series converges absolutely everywhere with $|v_i^{(j)}| \le 1/2$, so $|Z_t^{(j)}| \le t/2$ and $|Z_t^{(j)} - Z_{t-1}^{(j)}| \le 1/2$. Write $Z_t := (Z_t^{(2)}, Z_t^{(3)}) \in \R^2$. Independently of the velocity arrays and $\mathcal{D}$, draw a uniform transverse starting offset $V = (V^{(2)}, V^{(3)}) \in (\Z/n\Z)^2$, and choose its canonical lift in $\{0, \dots, n-1\}^2$. For each longitudinal level $0 \le t \le n$, set $j(t) := \min(t, n - t) \in \{0, \dots, h\}$ and define the lifted nominal vertices in $\Z^3$ by
+\begin{equation}\label{eq:nominal-skeleton}
+ u_t := \bigl(t,\; V^{(2)} + \lfloor Z_{j(t)}^{(2)} \rfloor,\; V^{(3)} + \lfloor Z_{j(t)}^{(3)} \rfloor\bigr), \qquad 0 \le t \le n.
+\end{equation}
+Because $Z_0 = 0$, we have $u_n = u_0 + n e_1$, so $u_0$ and $u_n$ project to the same vertex in $\mathcal{L}_n$. Moreover, each transverse increment of $\lfloor Z_{j(t)} \rfloor$ has modulus at most $1$ (since $|v_i^{(j)}| \le 1/2$), so $u_{t+1} - u_t \in \{1\} \times \{-1, 0, 1\}^2$. Refine each step $u_t \to u_{t+1}$ into at most three nearest-neighbor steps in $\Z^3$ by stepping first by $+e_1$, then in coordinate $2$, then in coordinate $3$. Let $\Gamma$ denote the resulting lifted nearest-neighbor walk from $u_0$ to $u_0 + n e_1$ (omitting duplicate vertices at consecutive joins, while retaining $u_0$ and $u_n$ at the endpoints). Each projected longitudinal level $t \in \Z/n\Z$ contains at most $4$ occurrences of $\Gamma$ (at most $3$ arriving from the refinement of step $t-1 \to t$, plus the initial vertex $u_0$ at periodic level $0$), and every occurrence at level $t$ lies at $\ell_\infty$ distance at most $2$ (in fact at most $1$) from $u_t$.
+
+Now take an independent copy $(V', Z', u', \Gamma')$. For $0 \le t \le h$, let $D_t$ denote the periodic $\ell_\infty$ distance $d_\perp$ on $(\Z/n\Z)^2$ between the transverse projections of $u_t$ and $u'_t$, and for a fixed scale $\sigma_0 \ge 1$ (to be chosen below in terms of $R$) set $X_t := \exp(-D_t / \sigma_0) \in (0, 1]$.
+
+We establish the ordered-moment bound for $(X_t)_{0 \le t \le h}$ (compare \cite[Proposition~6.6(c)]{AL26}). First, fix any $0 \le t \le h$. Conditional on both velocity arrays and $V'$, the transverse position of $u_t$ modulo $n$ is uniform on $(\Z/n\Z)^2$ because $V$ is uniform and independent of $(Z, Z', V')$. Summing $\exp(-d_\perp / \sigma_0)$ over $(\Z/n\Z)^2$ and over the $h + 1 \le n$ values $0 \le t \le h$ yields
+\begin{equation}\label{eq:first-moment-X}
+ \E\biggl[\sum_{t=0}^h X_t\biggr] \le \frac{C_{\sigma_0} (h+1)}{n^2} \le \frac{C_{\sigma_0}}{n}
+\end{equation}
+for a constant $C_{\sigma_0} < \infty$ depending only on $\sigma_0$ (for $n \ge 2$).
+
+Second, reveal the entire second skeleton $(V', Z')$ and $V$ at the outset, and for $0 \le t \le h$ let $\mathcal{G}_t$ be the $\sigma$-algebra generated by $(V', Z', V)$ together with all variables $U^{(j)}_{\ell, k}$ ($j \in \{2,3\}$) whose dyadic block $I_{\ell, k} = \{k 2^\ell + 1, \dots, (k+1) 2^\ell\}$ meets $\{1, \dots, t\}$. For every $k \ge 1$ with $t + k \le h$, the interval $\{t+1, \dots, t+k\}$ contains a full aligned dyadic block $I_{\ell, m}$ of length $M_\ell = 2^\ell \ge k/4$ (choosing the largest power of two $\le k/2$ for $k \ge 2$, and a singleton for $k = 1$). Because $I_{\ell, m}$ is disjoint from $\{1, \dots, t\}$, the variables $U^{(2)}_{\ell, m}$ and $U^{(3)}_{\ell, m}$ are independent of $\mathcal{G}_t$ and contribute independent uniform summands on $[-a_\ell, a_\ell]$ to $Z_{t+k}^{(2)}$ and $Z_{t+k}^{(3)}$, where $a_\ell = c_0 M_\ell \cdot 2^{-\ell/4} = c_0 M_\ell^{3/4} \ge c_1 k^{3/4}$. Conditioning on all other variables, the probability that $\lfloor Z_{t+k}^{(j)} \rfloor$ hits any prescribed residue modulo $n$ is at most $\frac{1}{2 a_\ell} (\lceil 2 a_\ell / n \rceil + 1) \le C (k^{-3/4} + 1/n)$. Since the two transverse coordinates are independent, the conditional probability that the transverse projection of $u_{t+k}$ hits any prescribed site of $(\Z/n\Z)^2$ given $\mathcal{G}_t$ is at most
+\[
+ C\bigl(k^{-3/4} + n^{-1}\bigr)^2 \le C'\bigl(k^{-3/2} + n^{-2}\bigr).
+\]
+Summing $\exp(-D_{t+k}/\sigma_0)$ over $(\Z/n\Z)^2$ and then over $1 \le k \le h - t$ gives
+\begin{equation}\label{eq:future-sum-X}
+ \E\biggl[\sum_{s = t+1}^h X_s \,\bigg|\, \mathcal{G}_t\biggr] \le C_{\sigma_0}' \sum_{k=1}^{h-t} \bigl(k^{-3/2} + n^{-2}\bigr) \le B_{\sigma_0}
+\end{equation}
+for a finite constant $B_{\sigma_0}$ depending only on $\sigma_0$.
+
+For every integer $m \ge 1$, conditioning successively on $\mathcal{G}_{t_{m-1}}, \dots, \mathcal{G}_{t_1}$ and applying \eqref{eq:future-sum-X} at each step followed by \eqref{eq:first-moment-X} at the final step gives
+\[
+ \E\biggl[\sum_{0 \le t_1 < \dots < t_m \le h} X_{t_1} \cdots X_{t_m}\biggr] \le \frac{C_{\sigma_0}}{n} B_{\sigma_0}^{m-1}.
+\]
+Using $e^{\theta x} - 1 \le (e^\theta - 1) x$ for $x \in [0, 1]$ and $\theta > 0$, we expand
+\[
+ \E\Bigl[e^{\theta \sum_{t=0}^h X_t} - 1\Bigr] = \E\biggl[\prod_{t=0}^h \bigl(1 + (e^{\theta X_t} - 1)\bigr) - 1\biggr] \le \sum_{m=1}^\infty (e^\theta - 1)^m \frac{C_{\sigma_0}}{n} B_{\sigma_0}^{m-1}.
+\]
+Choosing $\theta_{\sigma_0} > 0$ small enough that $(e^{\theta_{\sigma_0}} - 1) B_{\sigma_0} \le 1/2$ yields
+\begin{equation}\label{eq:skeleton-excess}
+ \E\Bigl[e^{\theta \sum_{t=0}^h X_t} - 1\Bigr] \le \frac{2 C_{\sigma_0} (e^\theta - 1)}{n} \le \frac{C_{\sigma_0}''}{n} \qquad \text{for all } 0 < \theta \le \theta_{\sigma_0}.
+\end{equation}
+
+We now compare both the indicator and exponential encounter statistics of $\Gamma, \Gamma'$ to $\sum_{t=0}^h X_t$. Let $z \in \Gamma$ at projected level $t \in \Z/n\Z$ and $z' \in \Gamma'$ at projected level $t' \in \Z/n\Z$ satisfy $d(z, z') = d_0$. Then the cyclic distance $d_{\Z/n\Z}(t, t')$ is at most $d_0$, and hence $|j(t) - j(t')| \le d_0$. Since every refined occurrence lies within distance $2$ of its nominal vertex and the nominal transverse map $t \mapsto \lfloor Z_{j(t)} \rfloor$ is $1$-Lipschitz in $j(t)$ (including across the seam $t = 0 \equiv n$ because $Z_{j(t)} = Z_{j(n-t)}$), we have $d_\perp(u'_{t'}, u'_t) \le |j(t) - j(t')| \le d_0$, and the triangle inequality in the transverse coordinates gives
+\begin{align*}
+ D_{j(t)} = d_\perp(u_t, u'_t)
+ &\le d_\perp(u_t, z) + d_\perp(z, z') + d_\perp(z', u'_{t'}) + d_\perp(u'_{t'}, u'_t) \\
+ &\le 2 + d_0 + 2 + |j(t) - j(t')| \le 2 d_0 + 4 \le 3 d_0 + 5.
+\end{align*}
+Consequently, for $r := R + 2$, choosing $\sigma_0 := 3r$, each occurrence $z \in \Gamma$ at level $t$ satisfies $e^{-d(z, \Gamma')/r} \le e^{5/(3r)} X_{j(t)}$. Moreover, each occurrence $z \in \Gamma$ has at most $4(2R+1)$ occurrences of $\Gamma'$ within periodic distance $R$, and each value $j \in \{0, \dots, h\}$ arises from at most two projected levels $t \in \Z/n\Z$ (each carrying at most $4$ occurrences). Therefore, setting
+\[
+ J_R^{\mathrm{occ}}(\Gamma, \Gamma') := \sum_{z \in \Gamma} \sum_{z' \in \Gamma'} \ind\{d(z, z') \le R\}, \qquad \mathcal{S}_r(\Gamma, \Gamma') := \sum_{z \in \Gamma} e^{-d(z, \Gamma')/r},
+\]
+we obtain the deterministic bounds
+\begin{equation}\label{eq:nom-to-X}
+ J_R^{\mathrm{occ}}(\Gamma, \Gamma') \le K_R \sum_{t=0}^h X_t, \qquad \mathcal{S}_r(\Gamma, \Gamma') \le K_R \sum_{t=0}^h X_t,
+\end{equation}
+for a finite constant $K_R$ depending only on $R$.
+
+\medskip
+\noindent\textbf{Step 2: Exterior-shell detours and exact unit-winding extraction.}
+Set $r := R + 2$ and $s := \lfloor n / (20 r) \rfloor$. Two distinct vertices of $\mathcal{L}_n$ (or $\Z^3$) are called \emph{range-$a$ adjacent} if their $\ell_\infty$ distance is at most $a$; range-$1$ adjacency is $*$-adjacency. For a finite $*$-connected set $C \subset \Z^3$, let $\operatorname{fill}(C)$ be the union of $C$ and all finite nearest-neighbor components of $\Z^3 \setminus C$. By \cite[Lemma~8.3]{OAI26} (which applies Tim\'ar's boundary-connectivity theorem \cite[Theorem~4]{Tim13}), $\operatorname{fill}(C)$ lies in the coordinate bounding box of $C$, and the exterior $*$-shell $\partial_*^{\mathrm{ext}} C$ (vertices in $\Z^3 \setminus \operatorname{fill}(C)$ at $\ell_\infty$ distance $1$ from $C$) is nearest-neighbor connected, has at most $26|C|$ vertices, and consists entirely of good vertices whenever $C$ is a $*$-component of a lifted bad set.
+
+We adopt the following rejection rule for a single draw $(\Gamma, \mathcal{D})$: reject if either
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+ \item $\mathcal{D}$ contains a range-$r$ connected component of size at least $s$, or
+ \item the starting vertex $u_0$ belongs to $\operatorname{fill}(C)$ for some $*$-component $C$ of the periodic lift $\widetilde{\mathcal{D}} \subset \Z^3$.
+\end{enumerate}
+By \cite[Lemma~8.4]{OAI26}, when~(a) fails, every range-$r$ component of $\mathcal{D}$ has size $m < s$ and therefore lifts bijectively to disjoint finite components in $\Z^3$, each of coordinate span at most $r(m - 1) < n/20$. Since the number of range-$a$ connected sets of size $m$ containing a fixed root is at most $A_a^m$ (by depth-first traversal of a spanning tree), \eqref{eq:bad-law} bounds the rejection probability by
+\[
+ \PP(\text{reject}) \le n^3 (A_r p)^s + C_1 \sum_{m=1}^\infty m^3 (A_1 p)^m,
+\]
+where the second term sums over roots within distance $m$ of $u_0$ (using that $\operatorname{fill}(C)$ lies in the bounding box of $C$). Choosing $p_0(R, \delta_{\mathrm{rej}})$ sufficiently small and $n_0(R, \delta_{\mathrm{rej}})$ sufficiently large makes $\PP(\text{reject}) \le \delta_{\mathrm{rej}}$, proving part~(i).
+
+When the draw is accepted, $u_0$ lies outside $\operatorname{fill}(C)$ for every $*$-component $C$ of $\widetilde{\mathcal{D}}$, and by $n e_1$-periodicity so does $u_n = u_0 + n e_1$. Following \cite[Section~8.3]{OAI26} (and \cite[Proposition~6.15(a)]{AL26}), whenever the lifted walk visits a $*$-component $C$ of $\widetilde{\mathcal{D}}$, the unaffected prefix from $u_0$ and suffix to $u_n$ guarantee that the vertex immediately before its first visit to $C$ and the vertex immediately after its last visit to $C$ both lie in the exterior $\Z^3 \setminus \operatorname{fill}(C)$, hence in $\partial_*^{\mathrm{ext}} C$; replace the intervening subwalk by a simple nearest-neighbor path inside $\partial_*^{\mathrm{ext}} C$ (selected deterministically under a fixed total ordering of paths). Each replacement removes all visits to $C$ and introduces only good vertices, so the process terminates in a finite nearest-neighbor good lifted walk $\widetilde W$ from $u_0$ to $u_0 + n e_1$.
+
+To extract a simple cycle of \emph{exact} winding $(1, 0, 0)$, retain the original step index of every surviving vertex of $\Gamma$, and assign to every vertex inserted from a shell $\partial_*^{\mathrm{ext}} C$ the original step index of the first deleted visit to $C$ (which was an original vertex of $\Gamma$ because all previously inserted shell vertices are good). The resulting index sequence along $\widetilde W$ is nondecreasing. Because every $*$-component $C$ has coordinate span at most $s - 1 < n/(20 r)$ and every shell vertex lies at distance $1$ from $C$, the first coordinate of any vertex of $\widetilde W$ differs from the longitudinal level of its assigned original index by at most $s + 2 < n/10$. Hence for any two vertices along $\widetilde W$ with the second appearing after the first, the difference of their first coordinates lies strictly in $(-n, 2n)$. Similarly, because $|v_k^{(j)}| \le 1/2$, we have the coordinatewise increment bound $|Z_s^{(j)} - Z_t^{(j)}| \le |s - t|/2 \le h/2 \le n/4$ for all $s, t \in \{0, \dots, h\}$ and $j \in \{2, 3\}$; hence the transverse span of $\Gamma$ in each coordinate is at most $n/4 + 2$ (including floors and refinements), and shell detours add at most $2(s + 2) < n/5$, so the total transverse span of $\widetilde W$ in each coordinate is strictly less than $n$.
+
+Therefore, in the projection of $\widetilde W$ to $\mathcal{L}_n$, every closed subwalk has transverse winding $(0, 0)$ and longitudinal winding in $\{0, 1\}$. Scan the projected walk from its start until the first repeated vertex, forming a simple oriented cycle $\gamma$. If $\gamma$ has winding $(1, 0, 0)$, output $\pi := \gamma$. Otherwise $\gamma$ has winding $(0, 0, 0)$: delete $\gamma$ from the lifted walk (keeping the single junction vertex, which preserves the remaining endpoints $u_0$ and $u_0 + n e_1$, index monotonicity, and all coordinate-span bounds) and repeat. Since the total winding from $u_0$ to $u_0 + n e_1$ is $(1, 0, 0)$ and each deletion strictly decreases length, the procedure terminates with a simple nearest-neighbor good cycle $\pi$ of exact winding $(1, 0, 0)$, all of whose vertices lie inside the projection of $\Gamma$ and the exterior shells of $*$-components visited by $\Gamma$.
+
+\medskip
+\noindent\textbf{Step 3: Excess animal expansion.}
+On the double-acceptance event $E_2$, consider any pair $(x, y) \in \pi \times \pi'$ with $d(x, y) \le R$. Either both $x \in \Gamma$ and $y \in \Gamma'$ (counted by $J_R^{\mathrm{occ}}(\Gamma, \Gamma')$), or at least one vertex belongs to an exterior shell. If $x \in \partial_*^{\mathrm{ext}} C$ for a bad $*$-component $C$ met by $\Gamma$ and $y \in \Gamma'$, then $C$ lies within distance $R+1 \le r$ of $\Gamma'$ and within distance $0$ of $\Gamma$. If $x \in \partial_*^{\mathrm{ext}} C$ and $y \in \partial_*^{\mathrm{ext}} C'$, then $d(C, C') \le R + 2 = r$, so $C$ and $C'$ belong to the same range-$r$ component $H$ of $\mathcal{D}$, which lies within distance $r$ of both $\Gamma$ and $\Gamma'$. Each range-$r$ component $H$ contributes at most $26 |H|$ projected shell vertices to $\pi$ and at most $26 |H|$ to $\pi'$, and each vertex has at most $(2R+1)^3$ neighbors within distance $R$. Hence on $E_2$,
+\begin{equation}\label{eq:JR-charge}
+ J_R(\pi, \pi') \le J_R^{\mathrm{occ}}(\Gamma, \Gamma') + M_R \sum_{H} |H| \ind\bigl\{d(H, \Gamma) \le r,\; d(H, \Gamma') \le r\bigr\},
+\end{equation}
+where the sum ranges over range-$r$ components $H$ of $\mathcal{D}$ and $M_R := 52 (2R+1)^3$.
+
+Fix the skeletons $(\Gamma, \Gamma')$ and take expectation over $\mathcal{D}$ (compare \cite[Corollary~6.19]{AL26}). Writing $x_H := e^{\kappa M_R |H|} - 1 \ge 0$, the exponential of the second term in \eqref{eq:JR-charge} equals $\prod_H (1 + x_H)$ over components $H$ within distance $r$ of both $\Gamma$ and $\Gamma'$. Expanding this product yields $1$ (the empty term) plus a nonnegative sum over nonempty finite collections of pairwise disjoint range-$r$ connected sets $F \subset \mathcal{D}$ each within distance $r$ of both $\Gamma$ and $\Gamma'$. Because $E_2$ only shrinks the nonnegative excess $e^{\kappa J_R(\pi,\pi')} - 1 \ge 0$, dropping $\ind_{E_2}$ on the upper bound and applying \eqref{eq:bad-law} to the union of each disjoint collection (where $|\bigcup F_i| = \sum |F_i|$) gives
+\begin{align*}
+ \E_{\mathcal{D}}\Bigl[\ind_{E_2}\bigl(e^{\kappa J_R(\pi, \pi')} - 1\bigr)\Bigr]
+ &\le e^{\kappa J_R^{\mathrm{occ}}(\Gamma, \Gamma')} \E_{\mathcal{D}}\Bigl[\prod_H (1 + x_H)\Bigr] - 1 \\
+ &\le e^{\kappa J_R^{\mathrm{occ}}(\Gamma, \Gamma')} \exp\biggl(\sum_{F} \bigl(p\, e^{\kappa M_R}\bigr)^{|F|} \ind\bigl\{d(F, \Gamma) \le r,\; d(F, \Gamma') \le r\bigr\}\biggr) - 1,
+\end{align*}
+where the last sum runs over all nonempty range-$r$ connected sets $F \subset \mathcal{L}_n$ within distance $r$ of both $\Gamma$ and $\Gamma'$. Any such set $F$ of size $m \ge 1$ contains a vertex $v$ within distance $r$ of some occurrence $z \in \Gamma$, and since the diameter of $F$ is at most $r(m-1)$, we have $d(z, \Gamma') \le r(m+1)$. Summing over $z \in \Gamma$, the $(2r+1)^3$ choices of root $v$, and at most $A_r^m$ connected sets of size $m$ rooted at $v$ yields, with $q := A_r p e^{\kappa M_R}$,
+\[
+ \sum_{F} \bigl(p e^{\kappa M_R}\bigr)^{|F|} \ind\bigl\{d(F, \Gamma) \le r,\; d(F, \Gamma') \le r\bigr\}
+ \le (2r+1)^3 \sum_{z \in \Gamma} \sum_{m=1}^\infty q^m \ind\bigl\{d(z, \Gamma') \le r(m+1)\bigr\}.
+\]
+For $q \le e^{-2}$, writing $q^m = q^{m/2} q^{m/2} \le q^{m/2} e^{-m} \le q^{m/2} e^{1 - d(z, \Gamma')/r}$ and summing the geometric series bounds the double sum by $\eta(p, \kappa) \mathcal{S}_r(\Gamma, \Gamma')$, where $\eta(p, \kappa) := (2r+1)^3 e \sqrt{q} / (1 - \sqrt{q}) \to 0$ as $p \downarrow 0$ for fixed $\kappa$. Combining this with \eqref{eq:nom-to-X} gives
+\[
+ \E\Bigl[\ind_{E_2}\bigl(e^{\kappa J_R(\pi, \pi')} - 1\bigr)\Bigr]
+ \le \E\Bigl[\exp\Bigl(K_R\bigl(\kappa + \eta(p, \kappa)\bigr)\sum_{t=0}^h X_t\Bigr) - 1\Bigr].
+\]
+Choosing $\kappa > 0$ small enough that $K_R \kappa \le \theta_{3r}/2$ and then $p_0 > 0$ small enough that $q \le e^{-2}$ and $K_R \eta(p_0, \kappa) \le \theta_{3r}/2$, \eqref{eq:skeleton-excess} gives \eqref{eq:L-excess}.
+\end{proof}
+
+\section{Subcritical Superfluidity Up to \texorpdfstring{$(1-\varepsilon)T_{\mathrm{id}}$}{(1-epsilon)Tid}}\label{sec:subcritical}
+
+We now prove Theorem~\ref{thm:main}(a). Fix an interaction of type~(i) or~(ii) and $\varepsilon \in (0, 1)$, and set $\delta := 1 - (1 - \varepsilon)^{3/2} \in (0, 1)$ so that $0 < T \le (1-\varepsilon)T_{\mathrm{id}}(\rho)$ is equivalent in the rescaled variables \eqref{eq:rescaling} to $0 < b \le 1 - \delta$. Throughout this section we take the intermediate results of \cite[Sections~3--11]{Pri26} as given inputs.
+
+\subsection{Setup along dilute subsequences and conditional winding variance}\label{sec:cond-var}
+
+Suppose for contradiction that Theorem~\ref{thm:main}(a) fails. Then there exist sequences $\rho_k \downarrow 0$ and $T_k \in (0, (1-\varepsilon)T_{\mathrm{id}}(\rho_k)]$ such that $\liminf_{L \to \infty,\, N/L^3 \to \rho_k} f_s(N, L, T_k) = 0$ for every $k$. Passing to rescaled parameters $(u_k, \beta_k, b_k)$ via \eqref{eq:rescaling}, we have $u_k \downarrow 0$ and $0 < b_k \le 1 - \delta$, whence $\beta_k \ge \beta_{\min}(\delta) := (\zeta(3/2)/(1-\delta))^{2/3}$. Extracting a subsequence exactly as in \cite[Section~6]{Pri26}, we may assume that $\beta_k$ either converges to a finite limit $\beta_\infty \in [\beta_{\min}(\delta), \infty)$ or diverges to $+\infty$, and moreover that $\beta_k u_k$ either tends to $0$ or is bounded below by a strictly positive constant. Along this exact subsequence $(u_k, \beta_k)$, Price's construction \cite[Sections~6--11]{Pri26} applies in the quantifier order of \cite[Equation~(45) and Section~6]{Pri26}:
+\begin{equation}\label{eq:quantifiers}
+ S \to \infty \quad (N/S^3 \to 1), \qquad \text{then } u \downarrow 0, \qquad \text{then } r_* \to \infty,
+\end{equation}
+where $r_*$ is the fixed nominal fine side length and the actual fine side length $r \in [r_*, b_0 r_*)$ may vary with $S$ within that fixed factor (uniformly permitted by \cite[Section~6, following Equation~(45), and Section~10]{Pri26}); the integer multiscale subdivision base $b_0 > 30$ is fixed large enough before $r_*$ and $u$, and the marking parameters $\eta$ and $t_0$ are chosen sufficiently small for \cite[Lemma~9]{Pri26} before $r_*$ and $u$. Every finite-volume input imported below from \cite[Lemma~9, Lemma~10, and Sections~9--11]{Pri26} (specifically the coarse bad-set bound \eqref{eq:bad-law} with parameter $p_*$, the uniform density bounds \cite[Equations~(72) and~(79)]{Pri26}, the single-site normalization factor $(1 - C_r s_0^3)^{-1}$, the retained-pair lower bound $a_m \alpha r^3/2 \ge c_1 r$ per good fine cube, and the positive arm-interaction expansion parameter $q$ of \cite[Lemma~10]{Pri26}) holds uniformly in $S$ once $S$ is sufficiently large at each fixed $(b_0, r_*, u_k, \beta_k)$ sufficiently far along the subsequence. We work in the closed canonical law of \cite[Section~9]{Pri26} (with no distinguished open mark): for bounded limiting $\beta$, phase-zero vertices are independently marked with probability $\alpha = \eta/P$ ($P = 2\lfloor t_0 r^2/\beta \rfloor + 1$) and eligible marks satisfy the large temporal gap tests preserved by every reconnection; for $\beta \to \infty$, every phase-zero vertex is marked and eligible with $\alpha = 1$ and arms of duration $t_0 r^2$.
+
+Recall from \cite[Sections~9.1--9.2]{Pri26} the decomposition of the canonical path measure into exterior trajectories, anchors, ordered interior leg labels, freezing history, frozen arms, and surviving eligible incoming and outgoing arms meeting at free marks. Let $\cF_0$ record the exterior paths, all anchors, the ordered interior leg labels, the freezing history and frozen paths, the subset $D'$ of interacting arms selected by the positive interaction expansion of \cite[Lemma~10]{Pri26}, the assignments and positions of all marks incident to $D'$ (recording \emph{both} arms incident to each such mark, even if only one arm belongs to $D'$), and the set of free mark names. Let $\cF$ consist of $\cF_0$ together with the positions of all free marks paired with their names, \emph{without} exposing the incoming-to-mark bijection $\sigma$, the outgoing-to-mark bijection $\tau$, or the induced incoming--outgoing pairing $\tau^{-1}\circ\sigma$.
+
+\begin{lemma}[Augmented coupling and conditional incoming winding variance]\label{lem:cond-var}
+For sufficiently small $u$ and large $S$ along the dilute subsequence, the positive arm-interaction expansion of \cite[Lemma~10]{Pri26} defines an augmented probability law whose marginal distribution of the total winding $W$ equals the pushforward of $\PP_{\beta,N,S}$ under $W$. Moreover, under this augmented law, $W$ admits the decomposition
+\begin{equation}\label{eq:W-decomp}
+ W = w_0(\cF) + X + Y,
+\end{equation}
+where $w_0(\cF)$ is $\cF$-measurable, $X$ is the normalized sum of lifted first-coordinate displacements of the free incoming arms (a function of $(\cF, \sigma)$), and $Y$ is the normalized sum of lifted first-coordinate displacements of the free outgoing arms (a function of $(\cF, \tau)$). Conditional on $\cF$, $X$ and $Y$ are independent, and consequently
+\begin{equation}\label{eq:var-lower}
+ \Var_{\beta,N,S}(W) \ge \E\bigl[\Var(W \mid \cF)\bigr] = \E\bigl[\Var(X \mid \cF)\bigr] + \E\bigl[\Var(Y \mid \cF)\bigr] \ge \E\bigl[\Var(X \mid \cF)\bigr].
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \cite[Section~9.1]{Pri26}, while the exterior and frozen trajectories remain recorded in $\cF_0$, every surviving arm is confined to the lifted ball of radius $10r$ around its anchor (with endpoint-to-anchor distance at most $6r$). For $S > 40r$, any continuous path confined to a ball of radius $10r$ has a unique short lift to $\R^3$, so its lifted displacement is determined entirely by its endpoints and assignment with no torus wrap. Integrating out the surviving arm interiors therefore preserves the exact distribution of $W$.
+
+By \cite[Lemma~10 and Equation~(69)]{Pri26}, for small $u$ the residual arm-interaction expectation expands as $\sum_{D'} \PP_{\mathrm{Ber}(q)}(D') W_{D'}$ with strictly positive weights $W_{D'} > 0$ depending only on the individual laws of the arms touching $D'$. Summing over $D'$ reproduces the exact closed canonical weight, so the augmented probability space has the exact $W$-marginal of $\PP_{\beta,N,S}$. The exterior paths, frozen arms, and \emph{both} arms of every mark incident to $D'$ are recorded in $\cF_0$ and contribute a known $\cF$-measurable total displacement $w_0(\cF)$, while the remaining free incoming and outgoing arms contribute $X$ and $Y$, giving \eqref{eq:W-decomp}.
+
+Finally, by the exact decoupling and permanent factorization $C_\Xi(x) = A_\Xi(x) B_\Xi(x)$ immediately preceding \cite[Equation~(70)]{Pri26} (applied to the ordinary closed law without a distinguished mark, where $\Xi$ records the exterior, anchors, freezing history, $D'$, recorded marks, and free-mark positions while forgetting both bijections), all pairwise $s_0$-separation indicators depend only on the mark positions already in $\cF$, and all combinatorial, marking, and temporal-gap factors are invariant under arbitrary free bijections $(\sigma, \tau)$ in both temperature regimes. Hence the conditional law of $(\sigma, \tau)$ given $\cF$ factorizes explicitly as
+\[
+ \PP(\sigma, \tau \mid \cF)
+ = \frac{\prod_i k_i^{\mathrm{in}}(x_{\sigma(i)})}{\operatorname{per} K^{\mathrm{in}}}
+   \cdot
+   \frac{\prod_j k_j^{\mathrm{out}}(x_{\tau(j)})}{\operatorname{per} K^{\mathrm{out}}},
+\]
+where $K^{\mathrm{in}}_{i,m} := k_i^{\mathrm{in}}(x_m)$ and $K^{\mathrm{out}}_{j,m} := k_j^{\mathrm{out}}(x_m)$ are the individual incoming and outgoing single-arm transition kernels evaluated at the named free-mark positions $\{x_m\}$ (with the convention that an empty product and permanent equal $1$). Thus $\sigma$ and $\tau$ are conditionally independent given $\cF$, so $X$ and $Y$ are conditionally independent given $\cF$. The law of total variance then yields \eqref{eq:var-lower}.
+\end{proof}
+
+Write $m(\cF) := \E[X \mid \cF]$ in the augmented law of Lemma~\ref{lem:cond-var}. We emphasize that the conditioning $\cE$ used in Sections~\ref{sec:multiscale} and~\ref{sec:cyclic} below is the conditioning of \cite[Section~9.3]{Pri26}, which exposes the incoming--outgoing pairing and all unretained mark positions while leaving the retained mark positions unspecified; thus $\cF$ and $\cE$ are incomparable. The density proposals are defined conditionally on $\cE$, and their agreement on $\cF$ is invoked only after integrating back to the joint augmented law.
+
+\subsection{Multiscale closed-cycle portal refinement without terminal charge}\label{sec:multiscale}
+
+Condition now on Price's data $\cE$ from \cite[Section~9.3]{Pri26}. Recall from \cite[Section~10]{Pri26} the hierarchical grid on $\Lambda_S$ with integer base $b_0 > 30$ and constants $A$ and $K = u^{-1/2}$ from \cite[Equation~(2) and Section~10]{Pri26}: setting
+\[
+ J_{\mathrm{hi}} := \lfloor \log_{b_0}(S / (A K)) \rfloor, \qquad n := b_0^{J_{\mathrm{hi}}} \in \N, \qquad H := \frac{S}{n} \in [A K, b_0 A K),
+\]
+\[
+ J := \lfloor \log_{b_0}(H / r_*) \rfloor, \qquad r := \frac{H}{b_0^J} \in [r_*, b_0 r_*),
+\]
+each level-$j$ block ($1 \le j \le J$) is subdivided into $b_0^3$ level-$(j-1)$ children, fine cubes (level~$0$) have side length $r \in [r_*, b_0 r_*)$, and level-$J$ coarse cubes have side length $H = r b_0^J$, partitioning $\Lambda_S$ into the coarse discrete torus $\mathcal{L}_n = (\Z/n\Z)^3$. For every fixed $u > 0$ (and $J \ge 1$ once $u$ is small relative to $r_*$), $H \le b_0 A u^{-1/2}$ holds uniformly in the volume $S$, so
+\begin{equation}\label{eq:n-vs-S}
+ \frac{1}{n} = \frac{H}{S} \le \frac{b_0 A u^{-1/2}}{S} = O_u\Bigl(\frac{1}{S}\Bigr).
+\end{equation}
+Moreover, by \cite[Equation~(75) and the paragraph following it]{Pri26}, the coarse bad-cube set $\mathcal{D} \subset \mathcal{L}_n$ (an $\cE$-measurable random subset) satisfies the joint exponential bound \eqref{eq:bad-law} with parameter $p_*$, which can be made arbitrarily small by choosing $r_*$ large and then $u$ small in the order \eqref{eq:quantifiers}.
+
+\begin{lemma}[Multiscale closed fine cycles with $O(1/n)$ encounter excess]\label{lem:multiscale}
+Fix $b_0 > 30$ sufficiently large (depending only on the universal geometric constants in \cite[Section~10]{Pri26}). There exist constants $\kappa_0 > 0$ and $C_0 < \infty$, independent of $S$, $u$, $r_*$, $r$, and the number of refinement levels $J$, such that for sufficiently large $r_*$, then sufficiently small $u$, and then sufficiently large $S$, there is an $\cE$-conditional randomized routing kernel that rejects with unconditional probability at most $1/2$ and otherwise outputs an oriented simple face-adjacent cycle $\gamma = (v_0, \dots, v_{m-1})$ of good fine cubes in $\Lambda_S$ with winding $(1, 0, 0)$, such that for two independent draws $\gamma, \gamma'$ in the same environment $\cE$, letting $I(\gamma, \gamma')$ count pairs $(v, v') \in \gamma \times \gamma'$ at fine-grid $\ell_\infty$ distance at most $30$,
+\begin{equation}\label{eq:fine-excess}
+ \E\Bigl[\ind_{E_2}\bigl(e^{\kappa_0 I(\gamma, \gamma')} - 1\bigr)\Bigr] \le \frac{C_0}{n}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Apply Proposition~\ref{prop:closed-routes} with $R = 1$ and $\delta_{\mathrm{rej}} = 1/2$ to the coarse bad set $\mathcal{D} \subset \mathcal{L}_n$. For $p_* \le p_0(1, 1/2)$ and $n \ge n_0(1, 1/2)$, this produces a coarse routing kernel rejecting with probability at most $1/2$ and otherwise outputting a simple nearest-neighbor oriented cycle $\pi^{(J)}$ of good coarse cubes of exact winding $(1, 0, 0)$, with
+\begin{equation}\label{eq:coarse-bound}
+ \E\Bigl[\ind_{E_2}\bigl(e^{\kappa I_J} - 1\bigr)\Bigr] \le \frac{C}{n},
+\end{equation}
+where $I_j$ denotes the number of level-$j$ parent-cube pairs in the two draws at level-$j$ $\ell_\infty$ distance at most $1$ (so $I_J = J_1(\pi^{(J)}, \pi'^{(J)})$).
+
+On acceptance, refine $\pi^{(J)}$ successively from level $j$ to level $j - 1$ ($j = J, J-1, \dots, 1$) using \cite[Section~10, Step~3]{Pri26}: independently on each crossed level-$j$ face draw a random safe portal pair of adjacent level-$(j-1)$ children, and within each visited good level-$j$ parent connect its entry child to its exit child via a random safe waypoint with the bounded detours and loop erasure of \cite[Section~10, Step~3]{Pri26} (if the entry and exit children coincide, retain that single child). Because $\pi^{(j)}$ is a simple noncontractible cycle (of length at least $n \ge 3$), every visited level-$j$ parent has distinct entry and exit faces, so its two portals use independent face draws, including across the closing face of the cycle. The concatenated level-$(j-1)$ cycle $\pi^{(j-1)}$ consists exclusively of safe (hence good) children, is simple (distinct parents are disjoint and each parent subpath is loop-erased), and preserves the sequence of parent face crossings and hence the exact winding $(1, 0, 0)$.
+
+Critically, unlike the open paths between two fixed endpoints in \cite{Pri26}, a closed cycle has \emph{no terminal blocks}. In \cite[Equation~(76) and Section~10, Step~4, p.~77]{Pri26}, the conditional moment generating function $\E[e^{z I_{j-1}} \mid \cE, \pi^{(j)}, \pi'^{(j)}]$ is bounded by decomposing $I_{j-1}$ into child-level encounters generated by adjacent level-$j$ parent pairs $(B, B') \in \pi^{(j)} \times \pi'^{(j)}$ (at most $I_j$ such pairs). In \cite{Pri26}, the additive term $108 C_1 b_0 z$ inside the exponent arises exclusively from the deterministic worst-case bound $C_1 b_0$ on the at most $108$ terminal parent pairs touching the two fixed endpoints, where portals are pinned rather than randomized. Around our simple closed cycle, there are zero terminal parent pairs: every visited parent $B \in \pi^{(j)}$ has two distinct faces crossed (including across the closing face) and hence two independent uniformly distributed safe portals, so every child inside $B$ is visited by $\pi^{(j-1)}$ with conditional probability at most $C / b_0^2$ (as in \cite[Section~10, Step~4]{Pri26}). Grouping the $I_j$ adjacent parent pairs into a bounded number of color classes whose pairwise portal/waypoint randomness is conditionally independent and applying H\"older's inequality exactly as in \cite[Section~10, Step~4]{Pri26} therefore eliminates the additive terminal charge completely and yields, for every $2 \le j \le J$ and every $0 \le z \le c'/b_0$,
+\begin{equation}\label{eq:zero-term-76}
+ \E\bigl[e^{z I_{j-1}} \mid \cE,\; \pi^{(j)}, \pi'^{(j)}\bigr] \le \exp\Bigl(\frac{C_1}{b_0} z I_j\Bigr),
+\end{equation}
+where $C_1, c' > 0$ are universal geometric constants independent of $S, u, r_*, r, J, b_0$. Fix $b_0 > \max(30, C_1)$, so that $(C_1/b_0) z \le z$. Because every level-$1$ parent contains at most $b_0^3$ fine children and each refined subpath visits at most $C_2 b_0$ children inside a parent, the fine range-$30$ encounter count satisfies $I(\gamma, \gamma') \le C_3 b_0 I_1$ (as in \cite[Section~10, below Equation~(76)]{Pri26}). Choose $\kappa_0 > 0$ small enough that $\kappa_0 C_3 b_0 \le \min(c'/b_0, \kappa)$. Because acceptance $E_2$ is measurable with respect to the coarse draw $(\cE, \pi^{(J)}, \pi'^{(J)})$, iterating \eqref{eq:zero-term-76} from $j = 2$ up to $j = J$ (with no iteration needed when $J = 1$) gives
+\[
+ \E\Bigl[\ind_{E_2}\bigl(e^{\kappa_0 I(\gamma, \gamma')} - 1\bigr)\Bigr]
+ \le \E\Bigl[\ind_{E_2}\bigl(e^{\kappa_0 C_3 b_0 I_1} - 1\bigr)\Bigr]
+ \le \E\Bigl[\ind_{E_2}\bigl(e^{\kappa I_J} - 1\bigr)\Bigr]
+ \le \frac{C}{n},
+\]
+by \eqref{eq:coarse-bound}. All constants are independent of $S$ and $J$.
+\end{proof}
+
+\subsection{Cyclic mark reassignment and proof of Theorem~\ref{thm:main}\texorpdfstring{(a)}{(a)}}\label{sec:cyclic}
+
+Given $\cE$, recall from \cite[Sections~8.2 and~9.3]{Pri26} that a free pair of incoming and outgoing arms is \emph{retained} if its two anchors lie at distance at most $r$, its \emph{home} is the fine cube containing its incoming anchor, and $s_0 := u^{1/16}$. Let $\pi_{\mathrm{mark}}(\dd U)$ denote the conditional probability law of the retained free-mark positions in \cite[Equation~(71)]{Pri26}:
+\[
+ \pi_{\mathrm{mark}}(\dd U) \propto \prod_i h_i(U_i) \dd U_i \prod_{i < j} \ind\{|U_i - U_j| > s_0\},
+\]
+where the individual densities $h_i$ satisfy the uniform upper bound of \cite[Equation~(72)]{Pri26} everywhere and the uniform lower bound of \cite[Equation~(72)]{Pri26} on their home fine cube and all six face-adjacent fine cubes \emph{off fixed exclusions}. Independently of the mark positions, free mark names are assigned by a uniform random bijection.
+
+On the acceptance event of Lemma~\ref{lem:multiscale} with oriented simple good fine cycle $\gamma = (v_0, \dots, v_{m-1})$ (indices taken modulo $m$), we construct two coupled proposals (copy~$0$ and copy~$1$) for the retained mark positions as follows. By \cite[Section~11.2]{Pri26}, every good fine cube $v_j$ is the home of at least $c_1 r$ retained pairs (for large $r_*$, irrespective of where their positions fall); using only $\cE$ and fresh independent randomness (inspecting no retained positions), independently at each $j \in \Z/m\Z$ select one retained pair $i_j$ with home $v_j$ uniformly at random. The labels $i_0, \dots, i_{m-1}$ are pairwise distinct because the cycle $\gamma$ is simple.
+
+For each $j \in \Z/m\Z$, let $g_j$ be the uniform probability density on the fine cube $v_j$ restricted to the complement of the fixed exclusion neighborhoods of both $i_j$ and $i_{j-1}$ (exactly as in \cite[Section~11.2]{Pri26}, noting that $v_j$ is the home site of $i_j$ and is face-adjacent to the home site $v_{j-1}$ of $i_{j-1}$). By \cite[Equations~(72) and~(79)]{Pri26},
+\begin{equation}\label{eq:g-dom}
+ g_j(u) \le G_2 h_{i_j}(u) \qquad \text{and} \qquad g_j(u) \le G_2 h_{i_{j-1}}(u)
+\end{equation}
+pointwise for a constant $G_2 < \infty$ independent of $r_*, r, u, S, J$. Sample all unselected retained positions from their exact marginal under $\pi_{\mathrm{mark}}$, and keep them identical in both copies. Conditionally on each fixed realization of the unselected positions, sample the $m$ selected target points $(U^*_0, \dots, U^*_{m-1}) \in v_0 \times \dots \times v_{m-1}$ from the product $\prod_{j=0}^{m-1} g_j(u_j)\dd u_j$ conditioned on all pairwise $s_0$-separation checks among $(U^*_0, \dots, U^*_{m-1})$ and against all unselected positions; the conditional normalizer is strictly positive for every permitted unselected configuration by successive insertion using the single-position density and local occupancy bounds of \cite[Section~9.3]{Pri26} together with \eqref{eq:g-dom}. Assign
+\[
+ \text{Copy } 0:\quad U_{i_j} = U^*_j, \qquad\qquad \text{Copy } 1:\quad U_{i_j} = U^*_{j+1} \qquad (j \in \Z/m\Z).
+\]
+Because the pairwise separation checks depend only on the unordered point set $\{U^*_0, \dots, U^*_{m-1}\}$ and the unselected positions, the conditional normalizers of copy~$0$ and copy~$1$ are identical, and both proposals have total conditional mass $1$ given $(\cE, \gamma, (i_j))$ and the unselected positions. Assign the free mark names by the same uniform random bijection onto the shared point set in both copies. On rejection of the coarse cycle, leave all positions and names unmodified (taking copy~$0$ and copy~$1$ identical to the reference sample).
+
+\begin{proposition}[Chi-square bound and incoming winding shift]\label{prop:L2-shift}
+Let $L_0$ and $L_1$ denote the marginal Radon--Nikodym densities of copy~$0$ and copy~$1$ with respect to the augmented closed canonical law of Lemma~\ref{lem:cond-var}. Then under the quantifier order \eqref{eq:quantifiers}, for sufficiently large $r_*$, then sufficiently small $u$, and then sufficiently large $S$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+ \item Copy~$0$ and copy~$1$ have identical $\cF$-marginals, and $\E[(L_1 - L_0) X] \ge 1/2$.
+ \item Both densities satisfy
+ \begin{equation}\label{eq:chi2-bound}
+  \E\bigl[(L_i - 1)^2\bigr] \le \frac{C_0}{n}, \qquad i \in \{0, 1\},
+ \end{equation}
+ where $C_0$ is the constant from Lemma~\ref{lem:multiscale}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For part~(i), the exposed data $\cE$ (and hence $\cF_0$), the set of all free mark positions (the shared unselected positions together with $\{U^*_0, \dots, U^*_{m-1}\}$), and the uniform random bijection assigning free mark names to those positions are identical in copy~$0$ and copy~$1$. Hence the random variable $\cF$ has the exact same distribution under copy~$0$ and copy~$1$ (in particular, $\E[(L_1 - L_0) m(\cF)] = 0$).
+
+To compute $X_1 - X_0$ on acceptance, note that for each $j \in \Z/m\Z$, both $U^*_j \in v_j$ and $U^*_{j+1} \in v_{j+1}$ lie within distance $2\sqrt{3} r < 6r$ of the incoming anchor of pair $i_j$ (since $v_j$ and $v_{j+1}$ are face-adjacent fine cubes of side $r$). Hence the unique short lifts of $U^*_j$ and $U^*_{j+1}$ referenced to the incoming anchor of $i_j$ differ by the unique short lifted step $\Delta_j \in \R^3$ from $U^*_j$ to $U^*_{j+1}$. All other incoming arms are unchanged between the two copies. Summing over $j \in \Z/m\Z$ around the closed face-adjacent cycle $\gamma$ of winding $(1, 0, 0)$ yields
+\[
+ \sum_{j=0}^{m-1} \Delta_j \cdot e_1 = S,
+\]
+so $X_1 - X_0 = S^{-1} \sum_{j=0}^{m-1} \Delta_j \cdot e_1 = 1$ almost surely on acceptance, while $X_1 - X_0 = 0$ on rejection. Since rejection occurs with probability at most $1/2$ by Lemma~\ref{lem:multiscale},
+\[
+ \E\bigl[(L_1 - L_0) X\bigr] = \E[X_1 - X_0] = \PP(\text{accept}) \ge \frac{1}{2}.
+\]
+
+For part~(ii), fix $i \in \{0, 1\}$. Conditionally on $\cE$, since the selection $(\gamma, \mathbf{i})$ inspects no retained positions, let $R_{\gamma, \mathbf{i}}$ denote the conditional likelihood of copy~$i$ for a single draw $(\gamma, \mathbf{i})$ relative to $\pi_{\mathrm{mark}}$ (with $R = 1$ on rejection; the uniform name assignment commutes with the likelihood and does not alter it). Explicitly, for an accepted draw with selected label set $S_1$ and replacement densities $h'_a$ ($a \in S_1$), $R_{\gamma, \mathbf{i}}(U) = \frac{Z_{S_1}(h)}{Z_{S_1}(h')} \prod_{a \in S_1} \frac{h'_a(U_a)}{h_a(U_a)}$ on the support of $\pi_{\mathrm{mark}}$, where $Z_{S_1}$ denotes the conditional partition integral over $S_1$ holding unselected positions fixed. Because $\int R_{\gamma, \mathbf{i}} \dd\pi_{\mathrm{mark}} = 1$ for every draw, expanding the square over two independent draws $(\gamma, \mathbf{i})$ and $(\gamma', \mathbf{i}')$ in the same environment $\cE$ gives
+\[
+ \E\bigl[(L_i - 1)^2\bigr] = \E\biggl[\ind_{E_2}\Bigl(\int R_{\gamma, \mathbf{i}}\, R_{\gamma', \mathbf{i}'} \dd\pi_{\mathrm{mark}} - 1\Bigr)\biggr],
+\]
+since any rejected draw has $R \equiv 1$ and contributes $\int R \cdot 1 \dd\pi_{\mathrm{mark}} - 1 = 0$.
+
+For two accepted draws, let $S_1 = \{i_0, \dots, i_{m-1}\}$ and $S_2 = \{i'_0, \dots, i'_{m'-1}\}$ be their selected label sets, and let $q := |S_1 \cap S_2|$ count coinciding labels. We adapt the overlap estimate of \cite[Equation~(80) and Section~11.3, pp.~84--85]{Pri26} to our unpinned closed cycle: in \cite{Pri26}, the pinned endpoint label $i_0$ is singled out solely because its single-site likelihood ratio is identically $1$, whereas here every coinciding label $a \in S_1 \cap S_2$ is handled uniformly via \eqref{eq:g-dom}. Explicitly, conditioning on all positions outside $S_1 \cup S_2$, partition $S_1 \cup S_2$ into $S_1 \setminus S_2$, $S_2 \setminus S_1$, and $S_1 \cap S_2$, and delete \emph{only} the $s_0$-separation checks \emph{inside $S_1 \cup S_2$} joining $S_1 \setminus S_2$ to $S_2 \setminus S_1$ and those inside $S_1 \cup S_2$ incident to $S_1 \cap S_2$, leaving every exclusion against fixed positions outside $S_1 \cup S_2$ intact. Because every selected pair's allowed region has range at most $30$ fine cells and both cycles are simple, at most $C_4 I(\gamma, \gamma')$ separation checks are deleted. By the bounded single-position densities and local occupancy cap in \cite[Section~9.3 and Section~11.3]{Pri26}, each deleted check changes a conditional partition integral by a factor at most $(1 - C_r s_0^3)^{-1}$. Under the resulting decoupled product measure (on the enlarged support with outside exclusions still enforced), the two exclusive sets $S_1 \setminus S_2$ and $S_2 \setminus S_1$ each integrate to $1$ jointly by normalization, while for each common label $a \in S_1 \cap S_2$ we bound one single-site likelihood pointwise by $G_2 / (1 - C_r s_0^3)$ via \eqref{eq:g-dom} (valid for either copy $i \in \{0, 1\}$, since both $g_j$ and $g_{j+1}$ are dominated by $G_2 h_{i_j}$) and integrate the other using its unit conditional mean. Absorbing $(1 - C_r s_0^3)^{-q}$ into the exponential factor (since $q \le I(\gamma, \gamma')$) yields
+\[
+ \int R_{\gamma, \mathbf{i}}\, R_{\gamma', \mathbf{i}'} \dd\pi_{\mathrm{mark}} \le e^{C'_r s_0^3 I(\gamma, \gamma')} G_2^q.
+\]
+Conditionally on $(\cE, \gamma, \gamma')$, label coincidences occur independently across shared sites $v \in \gamma \cap \gamma'$, each with probability at most $(c_1 r)^{-1}$. Since $|\gamma \cap \gamma'| \le I(\gamma, \gamma')$, averaging over the label selections $(\mathbf{i}, \mathbf{i}')$ gives
+\[
+ \E\bigl[G_2^q \mid \cE, \gamma, \gamma'\bigr] \le \Bigl(1 + \frac{G_2 - 1}{c_1 r}\Bigr)^{I(\gamma, \gamma')} \le \exp\Bigl(\frac{G_2}{c_1 r} I(\gamma, \gamma')\Bigr).
+\]
+Putting $z := C'_r s_0^3 + G_2 / (c_1 r)$, in the quantifier order \eqref{eq:quantifiers} (first choosing $r_*$ large so $G_2/(c_1 r_*) \le \kappa_0/2$, then choosing $u$ small so $C'_r s_0^3 \le \kappa_0/2$ uniformly over $r \in [r_*, b_0 r_*)$, as immediately after \cite[Equation~(80)]{Pri26}), we have $z \le \kappa_0$. By convexity of $t \mapsto e^t$, $e^{z I} - 1 \le (z/\kappa_0)(e^{\kappa_0 I} - 1) \le e^{\kappa_0 I} - 1$, and Lemma~\ref{lem:multiscale} yields
+\[
+ \E\bigl[(L_i - 1)^2\bigr] \le \E\Bigl[\ind_{E_2}\bigl(e^{\kappa_0 I(\gamma, \gamma')} - 1\bigr)\Bigr] \le \frac{C_0}{n},
+\]
+establishing \eqref{eq:chi2-bound}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a)]
+Along the dilute contradiction subsequence extracted at the beginning of Section~\ref{sec:cond-var}, choose the fixed parameters $b_0$, $r_*$, and sufficiently late member $(u_k, \beta_k)$ so that Lemmas~\ref{lem:cond-var}--\ref{lem:multiscale} and Proposition~\ref{prop:L2-shift} hold uniformly for all sufficiently large $S$ with $N/S^3 \to 1$ (allowing the rounded fine scale $r \in [r_*, b_0 r_*)$ to vary with $S$). By Proposition~\ref{prop:L2-shift}(i), $\E[(L_1 - L_0) m(\cF)] = 0$, so Cauchy--Schwarz and Proposition~\ref{prop:L2-shift}(ii) give
+\[
+ \frac{1}{2} \le \E\bigl[(L_1 - L_0)\bigl(X - m(\cF)\bigr)\bigr]
+ \le \|L_1 - L_0\|_2 \, \sqrt{\E\bigl[\Var(X \mid \cF)\bigr]}
+ \le 2\sqrt{\frac{C_0}{n}}\,\sqrt{\E\bigl[\Var(X \mid \cF)\bigr]}.
+\]
+Squaring and applying Lemma~\ref{lem:cond-var} together with \eqref{eq:n-vs-S} yields
+\[
+ \Var_{\beta_k, N, S}(W) \ge \E\bigl[\Var(X \mid \cF)\bigr] \ge \frac{n}{16 C_0} \ge \frac{u_k^{1/2}}{16 C_0 b_0 A} S
+\]
+for all sufficiently large $S$. Inserting this into Lemma~\ref{lem:winding}(iii) and recalling $N/S^3 \to 1$, we obtain
+\[
+ \liminf_{\substack{L \to \infty \\ N/L^3 \to \rho_k}} f_s(N, L, T_k)
+ = \liminf_{\substack{S \to \infty \\ N/S^3 \to 1}} \frac{S^2 \Var_{\beta_k, N, S}(W)}{2 c \beta_k N}
+ \ge \frac{u_k^{1/2}}{32 c \beta_k C_0 b_0 A} > 0,
+\]
+contradicting $\liminf_{L \to \infty,\, N/L^3 \to \rho_k} f_s(N, L, T_k) = 0$ and proving Theorem~\ref{thm:main}(a).
+\end{proof}
+
+\section{Exponential Vanishing Above \texorpdfstring{$(1+\varepsilon)T_{\mathrm{id}}$}{(1+epsilon)Tid}}\label{sec:supercritical}
+
+We now prove Theorem~\ref{thm:main}(b) and Corollary~\ref{cor:Tc}. Fix $\varepsilon \in (0, 1)$, and set $\delta' := (1 + \varepsilon)^{3/2} - 1 > 0$, so that $T \ge (1 + \varepsilon) T_{\mathrm{id}}(\rho)$ is equivalent to $b = \zeta(3/2)\beta^{-3/2} \ge 1 + \delta'$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(b)]
+In the rescaled variables \eqref{eq:rescaling}, by inspection of the proof of \cite[Section~2, Proposition~3, Steps~2--6]{Pri26}, there exist a threshold $u_0 = u_0(v, \delta') > 0$ and constants $C_1 < \infty$ and $z = z(\delta') \in (0, 1)$, \emph{uniform over all $\beta > 0$ satisfying $\zeta(3/2)\beta^{-3/2} \ge 1 + \delta'$}, such that for every fixed $0 < u < u_0$, every fixed $\beta > 0$ with $\zeta(3/2)\beta^{-3/2} \ge 1 + \delta'$, every sequence $(N, S)$ with $N/S^3 \to 1$, and all sufficiently large $S$ along the sequence, the canonical partition functions satisfy the geometric ratio bound (with $Z_0 = 1$)
+\begin{equation}\label{eq:Z-ratio}
+ \frac{Z_{N-k}}{Z_N} \le C_1 z^k \qquad \text{for all } 1 \le k \le N.
+\end{equation}
+Indeed, in \cite[Proposition~3, Step~6]{Pri26}: Case~1 ($\beta^{3/2} < 1/2$) uses the fixed ratio $z = 3/4$ with $A \ge 1 - C(R_u^3 + \beta R_u)$ uniform over $\beta < 2^{-2/3}$; Case~2 ($\beta \in [2^{-2/3}, (\zeta(3/2)/(1+\delta'))^{2/3}]$) ranges over a compact $\beta$-interval on which the truncation $M(\delta')$, decay ratio $z_2(\delta') \in (0, 1)$, and constants in \cite[Equations~(7)--(8) and Step~5]{Pri26} are uniform in $\beta$.
+Under the Feynman--Kac path measure $\PP_{\beta,N,S}$, decompose each permutation $\pi \in \mathfrak{S}_N$ into its disjoint cycles $\mathcal{C}_1, \dots, \mathcal{C}_M$ ($M \le N$), and let $w(\mathcal{C}_j) \in \Z^3$ denote the total winding vector of cycle $\mathcal{C}_j$ (so $W = \sum_{j=1}^M w_1(\mathcal{C}_j)$). By Cauchy--Schwarz,
+\[
+ W^2 \le M \sum_{j=1}^M w_1(\mathcal{C}_j)^2 \le N \sum_{j=1}^M |w(\mathcal{C}_j)|^2.
+\]
+Hence
+\[
+ \E_{\beta,N,S}[W^2] \le N \sum_{k=1}^N \sum_{w \in \Z^3 \setminus \{0\}} |w|^2 \, \E_{\beta,N,S}\bigl[\#\{\text{cycles of length } k \text{ and winding } w\}\bigr].
+\]
+To bound the expected number of cycles of length $k$ and winding $w \ne 0$, fix a $k$-element subset of labels and a cyclic ordering of it (there are $\binom{N}{k}(k-1)! = N! / (k (N-k)!)$ such cycles, which combined with the $1/N!$ symmetry factor of \cite[Equation~(5)]{Pri26} yields $\frac{1}{k} \frac{1}{(N-k)!}$). Since $W_{\mathrm{int}} \in [0, 1]$, we obtain an upper bound by dropping all interactions involving the $k$-cycle (both self-interactions and interactions with the remaining $N - k$ particles), exactly as in \cite[Equations~(5)--(6)]{Pri26}. Integrating the free $k$-cycle over $\Lambda_S$ using the heat kernel \eqref{eq:heat-kernel} of total duration $k\beta$ gives the exact free cycle weight
+\[
+ S^3 (k\beta)^{-3/2} \exp\Bigl(-\frac{\pi S^2 |w|^2}{k\beta}\Bigr),
+\]
+while the remaining $N - k$ interacting particles contribute exactly $Z_{N-k}$. Summing and applying \eqref{eq:Z-ratio} gives
+\[
+ \E_{\beta,N,S}[W^2] \le C_1 N S^3 \sum_{k=1}^N \sum_{w \in \Z^3 \setminus \{0\}} \frac{|w|^2}{k (k\beta)^{3/2}} \exp\Bigl(-k |\log z| - \frac{\pi S^2 |w|^2}{k\beta}\Bigr).
+\]
+Split $-k|\log z| = -\frac{1}{2} k|\log z| - \frac{1}{2} k|\log z|$. By the arithmetic--geometric mean inequality,
+\[
+ \frac{1}{2} k |\log z| + \frac{\pi S^2 |w|^2}{k\beta} \ge S |w| \sqrt{\frac{2\pi |\log z|}{\beta}} =: 2\gamma_0 S |w|,
+\]
+with $\gamma_0 > 0$ depending only on $\beta$ and $\delta'$. For $S \ge 1$, bounding $\sum_{w \in \Z^3 \setminus \{0\}} |w|^2 e^{-2\gamma_0 S |w|} \le e^{-\gamma_0 S} \sum_{w \in \Z^3 \setminus \{0\}} |w|^2 e^{-\gamma_0 |w|}$ and summing over $k \ge 1$ yields
+\[
+ \E_{\beta,N,S}[W^2] \le C_2 N S^3 e^{-\gamma_0 S}
+\]
+for a constant $C_2 < \infty$ independent of $S$. Substituting this into Lemma~\ref{lem:winding}(iii) and translating $S = L \rho^{1/3}$ gives
+\[
+ 0 \le f_s(N, L, T) = \frac{S^2 \E_{\beta,N,S}[W^2]}{2 c \beta N} \le \frac{C_2}{2 c \beta} S^5 e^{-\gamma_0 S} = C L^5 e^{-\gamma L},
+\]
+with $\gamma = \gamma_0 \rho^{1/3} > 0$, proving \eqref{eq:main-sup} and Theorem~\ref{thm:main}(b).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:Tc}]
+For every fixed $\varepsilon \in (0, 1)$, Theorem~\ref{thm:main}(a) implies $T_s^-(\rho) \ge (1 - \varepsilon) T_{\mathrm{id}}(\rho)$ and Theorem~\ref{thm:main}(b) implies $T_s^+(\rho) \le (1 + \varepsilon) T_{\mathrm{id}}(\rho)$ for all $0 < \rho < \rho_0(\varepsilon)$. Since $T_s^-(\rho) \le T_s^+(\rho)$ by definition,
+\[
+ 1 - \varepsilon \le \liminf_{\rho \downarrow 0} \frac{T_s^-(\rho)}{T_{\mathrm{id}}(\rho)} \le \limsup_{\rho \downarrow 0} \frac{T_s^+(\rho)}{T_{\mathrm{id}}(\rho)} \le 1 + \varepsilon.
+\]
+Letting $\varepsilon \downarrow 0$ yields \eqref{eq:Tc-limit}. The simultaneous coexistence with BEC on $(0, (1-\varepsilon)T_{\mathrm{id}}]$ and absence on $[(1+\varepsilon)T_{\mathrm{id}}, \infty)$ follow immediately from \cite[Corollary~2]{Pri26}.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{11}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aronow and Lopatto(2026)]{AL26}
+P.~M. Aronow and Patrick Lopatto.
+\newblock Superfluid stiffness and nonclassical rotational inertia of the
+  dilute hard-sphere {Bose} gas.
+\newblock Preprint, \nolinkurl{hexagon:2610.00450v1}, 2026.
+
+\bibitem[Benjamini et~al.(1998)Benjamini, Pemantle, and Peres]{BPP98}
+Itai Benjamini, Robin Pemantle, and Yuval Peres.
+\newblock Unpredictable paths and percolation.
+\newblock \emph{Annals of Probability}, 26\penalty0 (3):\penalty0 1198--1211,
+  1998.
+\newblock \nolinkurl{arXiv:math/9701227}.
+
+\bibitem[Deuchert et~al.(2019)Deuchert, Seiringer, and Yngvason]{DSY19}
+Andreas Deuchert, Robert Seiringer, and Jakob Yngvason.
+\newblock {Bose}--{Einstein} condensation in a dilute, trapped gas at positive
+  temperature.
+\newblock \emph{Communications in Mathematical Physics}, 368\penalty0
+  (2):\penalty0 723--776, 2019.
+\newblock \nolinkurl{arXiv:1803.05180v2}.
+
+\bibitem[Fisher et~al.(1973)Fisher, Barber, and Jasnow]{FBJ73}
+Michael~E. Fisher, Michael~N. Barber, and David Jasnow.
+\newblock Helicity modulus, superfluidity, and scaling in isotropic systems.
+\newblock \emph{Physical Review A}, 8\penalty0 (2):\penalty0 1111--1124, 1973.
+
+\bibitem[Lieb et~al.(2002)Lieb, Seiringer, and Yngvason]{LSY02}
+Elliott~H. Lieb, Robert Seiringer, and Jakob Yngvason.
+\newblock Superfluidity in dilute trapped {Bose} gases.
+\newblock \emph{Physical Review B}, 66\penalty0 (13):\penalty0 134529, 2002.
+\newblock \nolinkurl{arXiv:cond-mat/0205570v2}.
+
+\bibitem[{OpenAI}(2026)]{OAI26}
+{OpenAI}.
+\newblock {Bose}--{Einstein} condensation at positive temperature in the dilute
+  hard-sphere gas.
+\newblock Preprint, \nolinkurl{github.com/openai/math}, October 2026.
+
+\bibitem[Pollock and Ceperley(1987)]{PC87}
+E.~L. Pollock and D.~M. Ceperley.
+\newblock Path-integral computation of superfluid densities.
+\newblock \emph{Physical Review B}, 36\penalty0 (16):\penalty0 8343--8352,
+  1987.
+
+\bibitem[Price(2026)]{Pri26}
+Liam Price.
+\newblock The canonical condensate fraction in the dilute {Bose} gas.
+\newblock Preprint, \nolinkurl{hexagon:2612.00856v1}, 2026.
+
+\bibitem[Seiringer(2008)]{Sei08}
+Robert Seiringer.
+\newblock Free energy of a dilute {Bose} gas: Lower bound.
+\newblock \emph{Communications in Mathematical Physics}, 279\penalty0
+  (3):\penalty0 595--636, 2008.
+\newblock \nolinkurl{arXiv:math-ph/0608069v1}.
+
+\bibitem[Tim{\'a}r(2013)]{Tim13}
+{\'A}d{\'a}m Tim{\'a}r.
+\newblock Boundary-connectivity via graph theory.
+\newblock \emph{Proceedings of the American Mathematical Society}, 141\penalty0
+  (2):\penalty0 475--480, 2013.
+\newblock \nolinkurl{arXiv:0711.1713v2}.
+
+\bibitem[Yin(2010)]{Yin10}
+Jun Yin.
+\newblock Free energies of dilute {Bose} gases: Upper bound.
+\newblock \emph{Journal of Statistical Physics}, 141\penalty0 (4):\penalty0
+  683--726, 2010.
+\newblock \nolinkurl{arXiv:0906.1322v2}.
+
+\end{thebibliography}
+
+\end{document}
