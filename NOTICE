@@ -1,0 +1,9 @@
+Copyright (C) Dave Goel 2026--now.
+
+This package includes and adapts Apache-2.0 licensed Lean 4 files from
+openai/math (commit 1581d4cb, Copyright (c) OpenAI):
+  lean/BoseSuperfluid/Vendor/OAI/Vertex.lean
+  lean/BoseSuperfluid/Vendor/OAI/StarOffsets.lean
+  lean/BoseSuperfluid/Vendor/OAI/RoundBox.lean
+(adapted from OAI/Analysis/HardSphere/Geometry/{Vertex,StarOffsets,RoundBox}.lean
+for Lean v4.35.0 / Mathlib v4.35.0 with narrowed imports).
