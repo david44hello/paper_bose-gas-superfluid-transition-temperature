@@ -15,12 +15,16 @@ for the concrete finite-volume superfluid fraction `superfluidFraction3 v L T N`
 three-dimensional Bose gas on `(ℝ / Lℤ)³`, for both hard spheres and bounded measurable nonnegative
 radial finite-range pair potentials with positive s-wave scattering length `a > 0`.
 
-Lemma 2.1, Proposition 3.1, the Section 5 cycle expansion, the Section 4.1 subsequence extraction,
-the discrete/algebraic cores of Lemmas 4.1–4.2 and Proposition 4.3, and the transition-temperature
-limits of Corollary 1.2 are proved from Lean's three standard axioms only. Cited external inputs of
-Liam Price [Pri26] together with the Section 4 path-space coupling interface and `β`-uniformity of
-the ratio bound enter strictly as explicit typed hypotheses (`PriceSubcriticalInputs`,
-`PriceSupercriticalRatio`, `PriceBEC`).
+Lemma 2.1, Proposition 3.1, Section 5 `β`-uniformity and cycle expansion, Section 4.1
+subsequence extraction, the downstream Section 4 path-space coupling deductions (coarse
+Proposition 3.1 transfer, conditional per-level bound (4.7), fine-to-level-1 torus geometry
+`I_fine ≤ (61^3 C₂) b₀ I_1`, coupled `𝓕`-marginal equality and `≥ 1/2` incoming winding shift,
+two-draw chi-square identity, label-coincidence conditional MGF bound, and quantifier-order
+assembly), and the transition-temperature limits of Corollary 1.2 are proved using only Lean's
+three standard foundations. Cited external inputs of Liam Price [Pri26] together with the
+Section 4 path-space realization interfaces (`SubcriticalBundle`) and untwisted partition-function
+positivity (`hZpos` in Corollary 1.2) enter strictly as explicit typed hypotheses
+(`PriceSubcriticalInputs`, `PriceSupercriticalPointwise`, `PriceBEC`).
 -/
 
 @[expose] public section
@@ -46,7 +50,7 @@ threshold `ρ₀ > 0` such that for every fixed `0 < ρ < ρ₀`:
   `0 ≤ superfluidFraction3 v L T N ≤ C L⁵ e^{-γ L}` eventually along `thermoLimit ρ`,
   and in particular `superfluidFraction3 v L T N → 0`. -/
 theorem thm_1_1_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissibleInteraction v a)
-    (hSub : PriceSubcriticalInputs v a) (hSup : PriceSupercriticalRatio v a)
+    (hSub : PriceSubcriticalInputs v a) (hSup : PriceSupercriticalPointwise v a)
     (ε : ℝ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
     ∃ ρ₀ > 0, ∀ ρ ∈ Set.Ioo 0 ρ₀,
       (∀ T : ℝ, 0 < T → T ≤ (1 - ε) * Tid ρ →
@@ -73,7 +77,7 @@ theorem thm_1_1_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissibleIn
 theorem cor_1_2_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissibleInteraction v a)
     (hZpos : ∃ ρmax > 0, ∀ ρ ∈ Set.Ioo 0 ρmax, ∀ T > 0,
       ∀ᶠ p : ℕ × ℝ in thermoLimit ρ, 0 < (partitionFunction3 v p.2 T p.1 0).re)
-    (hSub : PriceSubcriticalInputs v a) (hSup : PriceSupercriticalRatio v a)
+    (hSub : PriceSubcriticalInputs v a) (hSup : PriceSupercriticalPointwise v a)
     (HasBEC : ℝ → ℝ → Prop) (hBEC : PriceBEC HasBEC) :
     (Tendsto (fun ρ => TsMinus (fun N L T => superfluidFraction3 v L T N) ρ / Tid ρ)
         (𝓝[>] 0) (𝓝 1) ∧

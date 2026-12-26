@@ -18,13 +18,22 @@ States the six headline results proved on the concrete three-dimensional continu
    winding-`(1, 0, 0)` good cycles on `(ℤ / nℤ)³` with rejection probability at most `δ_rej` and
    `O(1 / n)` exponential encounter excess.
 3. `thm_1_1_a_concrete`: **Theorem 1.1(a)** — `liminf f_s(N, L, T) > 0` below `(1 - ε) T_id(ρ)` for
-   any admissible interaction `(v, a)`, given the cited subcritical inputs `PriceSubcriticalInputs`.
+   any admissible interaction `(v, a)`, given `PriceSubcriticalInputs` (`SubcriticalBundle`, which
+   assumes both cited `[Pri26]` inputs plus `Re Z(0) > 0` and this paper's Section 4 path-space
+   realization interfaces from Lemmas 4.1–4.2 and Proposition 4.3, while Lean proves coarse
+   Proposition 3.1 transfer, per-level bound (4.7), `I_fine ≤ (61^3 C₂) b₀ I_1`, equal
+   `𝓕`-marginals, `≥ 1/2` incoming winding shift, two-draw `E[(L_i - 1)²]` identity, and
+   label-coincidence conditional MGF bound).
 4. `thm_1_1_b_concrete`: **Theorem 1.1(b)** — exponential decay `0 ≤ f_s(N, L, T) ≤ C L⁵ e^{-γ L}`
    and `f_s → 0` above `(1 + ε) T_id(ρ)` for any admissible interaction `(v, a)`, given only the
-   cited geometric partition-function ratio bound `PriceSupercriticalRatio` (`[Pri26, Prop. 3]`).
-5. `thm_1_1_concrete`: **Theorem 1.1** — both regimes with a single density threshold `ρ₀(ε) > 0`.
+   cited pointwise/local ratio bound `PriceSupercriticalPointwise` (`[Pri26, Prop. 3, Steps 2–6]`,
+   with `β`-uniformity proved in `Model3D.beta_uniform_supercritical_ratio`).
+5. `thm_1_1_concrete`: **Theorem 1.1** — both regimes with a single density threshold `ρ₀(ε) > 0`,
+   given `PriceSubcriticalInputs` and `PriceSupercriticalPointwise`.
 6. `cor_1_2_concrete`: **Corollary 1.2** — `T_s^-(ρ) / T_id(ρ) → 1`, `T_s^+(ρ) / T_id(ρ) → 1`, and
-   simultaneous coexistence with Bose–Einstein condensation given `PriceBEC` (`[Pri26, Cor. 2]`).
+   simultaneous coexistence with Bose–Einstein condensation, given eventual positivity of
+   `(partitionFunction3 v L T N 0).re` below some `ρ_max > 0` (`hZpos`), `PriceSubcriticalInputs`,
+   `PriceSupercriticalPointwise`, and `PriceBEC` (`[Pri26, Cor. 2]`).
 -/
 
 @[expose] public section
@@ -95,9 +104,10 @@ theorem prop_3_1_closed_routes (R : ℕ) (hR : 1 ≤ R) (δ_rej : ℝ)
 /-- **Theorem 1.1(a)** on the concrete 3D continuum Bose gas `superfluidFraction3 v L T N`:
 for any admissible interaction `(v, a)` (hard spheres of exclusion diameter `a > 0`, or bounded
 measurable nonnegative radial finite-range pair potential with positive s-wave scattering length
-`a > 0`), given `PriceSubcriticalInputs v a` (cited subcritical path-measure inputs from [Pri26]
-and their coupled cyclic-shift interface), for every `ε ∈ (0, 1)` there exists `ρ₀ > 0` such that
-for every `0 < ρ < ρ₀` and every `0 < T ≤ (1 - ε) T_id(ρ)`,
+`a > 0`), given `PriceSubcriticalInputs v a` (`SubcriticalBundle`, encapsulating cited `[Pri26]`
+subcritical inputs, `Re Z(0) > 0`, and Section 4 path-space realization interfaces from Lemmas
+4.1–4.2 and Proposition 4.3), for every `ε ∈ (0, 1)` there exists `ρ₀ > 0` such that for every
+`0 < ρ < ρ₀` and every `0 < T ≤ (1 - ε) T_id(ρ)`,
 `liminf_{L → ∞, N/L³ → ρ} superfluidFraction3 v L T N > 0`. -/
 theorem thm_1_1_a_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissibleInteraction v a)
     (hPrice : PriceSubcriticalInputs v a) (ε : ℝ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
@@ -106,14 +116,15 @@ theorem thm_1_1_a_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissible
   Subcritical.thm_1_1_a_concrete v a hv hPrice ε hε
 
 /-- **Theorem 1.1(b)** on the concrete 3D continuum Bose gas `superfluidFraction3 v L T N`:
-for any admissible interaction `(v, a)`, given only the cited `β`-uniform canonical partition-function
-ratio bound `PriceSupercriticalRatio v a` (`[Pri26, Section 2, Proposition 3, Steps 2–6]`), for
-every `ε ∈ (0, 1)` there exists `ρ₀ > 0` such that for every `0 < ρ < ρ₀` and every
+for any admissible interaction `(v, a)`, given only the cited pointwise/local partition-function
+ratio bound `PriceSupercriticalPointwise v a` (`[Pri26, Section 2, Proposition 3, Steps 2–6]`,
+with `β`-uniformity proved in Lean via `Model3D.beta_uniform_supercritical_ratio`), for every
+`ε ∈ (0, 1)` there exists `ρ₀ > 0` such that for every `0 < ρ < ρ₀` and every
 `T ≥ (1 + ε) T_id(ρ)`, there exist `C, γ > 0` with
 `0 ≤ superfluidFraction3 v L T N ≤ C L⁵ e^{-γ L}` eventually along `thermoLimit ρ`, and in
 particular `superfluidFraction3 v L T N → 0`. -/
 theorem thm_1_1_b_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissibleInteraction v a)
-    (hPrice : PriceSupercriticalRatio v a) (ε : ℝ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
+    (hPrice : PriceSupercriticalPointwise v a) (ε : ℝ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
     ∃ ρ₀ > 0, ∀ ρ ∈ Set.Ioo 0 ρ₀, ∀ T : ℝ, (1 + ε) * Tid ρ ≤ T →
       (∃ C > 0, ∃ γ > 0, ∀ᶠ p : ℕ × ℝ in thermoLimit ρ,
         0 ≤ superfluidFraction3 v p.2 T p.1 ∧
@@ -123,11 +134,11 @@ theorem thm_1_1_b_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissible
 
 /-- **Theorem 1.1 (both parts, single `ρ₀` per `ε`)** on the concrete 3D continuum Bose gas
 `superfluidFraction3 v L T N`: for any admissible interaction `(v, a)`, given
-`PriceSubcriticalInputs v a` and `PriceSupercriticalRatio v a`, for every `ε ∈ (0, 1)` there exists
+`PriceSubcriticalInputs v a` and `PriceSupercriticalPointwise v a`, for every `ε ∈ (0, 1)` there exists
 `ρ₀ > 0` such that for every `0 < ρ < ρ₀`, both Theorem 1.1(a) (for `0 < T ≤ (1 - ε) T_id(ρ)`) and
 Theorem 1.1(b) (for `T ≥ (1 + ε) T_id(ρ)`) hold. -/
 theorem thm_1_1_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissibleInteraction v a)
-    (hSub : PriceSubcriticalInputs v a) (hSup : PriceSupercriticalRatio v a)
+    (hSub : PriceSubcriticalInputs v a) (hSup : PriceSupercriticalPointwise v a)
     (ε : ℝ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
     ∃ ρ₀ > 0, ∀ ρ ∈ Set.Ioo 0 ρ₀,
       (∀ T : ℝ, 0 < T → T ≤ (1 - ε) * Tid ρ →
@@ -142,7 +153,7 @@ theorem thm_1_1_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissibleIn
 /-- **Corollary 1.2** on the concrete 3D continuum Bose gas `superfluidFraction3 v L T N`:
 for any admissible interaction `(v, a)`, assuming positivity of the untwisted canonical partition
 function `(partitionFunction3 v L T N 0).re > 0` eventually along `thermoLimit ρ` for all `T > 0`
-and `0 < ρ < ρmax`, together with `PriceSubcriticalInputs v a`, `PriceSupercriticalRatio v a`, and
+and `0 < ρ < ρmax`, together with `PriceSubcriticalInputs v a`, `PriceSupercriticalPointwise v a`, and
 `PriceBEC HasBEC` (`[Pri26, Corollary 2]`):
 1. `T_s^-(ρ) / T_id(ρ) → 1` and `T_s^+(ρ) / T_id(ρ) → 1` as `ρ ↓ 0`;
 2. for every `ε ∈ (0, 1)` there exists `ρ₀ > 0` such that for all `0 < ρ < ρ₀`, the gas exhibits
@@ -152,7 +163,7 @@ and `0 < ρ < ρmax`, together with `PriceSubcriticalInputs v a`, `PriceSupercri
 theorem cor_1_2_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissibleInteraction v a)
     (hZpos : ∃ ρmax > 0, ∀ ρ ∈ Set.Ioo 0 ρmax, ∀ T > 0,
       ∀ᶠ p : ℕ × ℝ in thermoLimit ρ, 0 < (partitionFunction3 v p.2 T p.1 0).re)
-    (hSub : PriceSubcriticalInputs v a) (hSup : PriceSupercriticalRatio v a)
+    (hSub : PriceSubcriticalInputs v a) (hSup : PriceSupercriticalPointwise v a)
     (HasBEC : ℝ → ℝ → Prop) (hBEC : PriceBEC HasBEC) :
     (Tendsto (fun ρ => TsMinus (fun N L T => superfluidFraction3 v L T N) ρ / Tid ρ)
         (𝓝[>] 0) (𝓝 1) ∧

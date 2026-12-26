@@ -1303,14 +1303,186 @@ theorem supercriticalInputs_concrete {v : ℝ → ℝ≥0∞} (hv : Measurable v
     rw [hW2_eq]
     exact winding_sq_le_cycleSeries3 hv hL hT hρ (n + 1) hZ0
 
+/-- **Section 5 `β`-uniformity of the supercritical partition-function ratio bound**:
+deduces the `β`-uniform bound `PriceSupercriticalRatio v a` (equation (5.1)) from the cited
+pointwise/local `[Pri26, Section 2, Proposition 3, Steps 2–6]` inputs `PriceSupercriticalPointwise v a`:
+- Case 1 (`β^{3/2} < 1/2`, i.e., `β < 2^{-2/3}`): uses `Ru(u) → 0` to bound
+  `C * (Ru(u)^3 + β * Ru(u)) ≤ C * (Ru(u)^3 + 2^{-2/3} * Ru(u)) ≤ c₀` uniformly over `0 < β < 2^{-2/3}`;
+- Case 2 (`β ∈ [2^{-2/3}, (ζ(3/2)/(1 + δ'))^{2/3}]`): covers the compact interval by finitely many
+  local neighborhoods (`isCompact_Icc.elim_finite_subcover`) and takes uniform `u₀, C₁, z`. -/
+theorem beta_uniform_supercritical_ratio {v : ℝ → ℝ≥0∞} {a : ℝ} (ha : 0 < a)
+    (hPrice : PriceSupercriticalPointwise v a) :
+    PriceSupercriticalRatio v a := by
+  obtain ⟨⟨C, c₀, C_case1, Ru, hC, hc₀, hC_case1, hRu_nn, hRu_zero, hCase1⟩, hCase2⟩ := hPrice
+  intro δ' hδ'
+  have hz32 : 0 < zeta32 := by
+    unfold zeta32
+    have hpos : ∀ k : ℕ, 0 < ((k : ℝ) + 1) ^ (-(3 / 2 : ℝ)) := fun k => by positivity
+    have hs : Summable fun k : ℕ => ((k : ℝ) + 1) ^ (-(3 / 2 : ℝ)) := by
+      refine ((Real.summable_nat_rpow_inv.2 (by norm_num : (1 : ℝ) < 3 / 2)).comp_injective
+        Nat.succ_injective).congr fun k => ?_
+      simp only [Function.comp_apply, Nat.cast_succ]
+      rw [Real.rpow_neg (by positivity)]
+    exact lt_of_lt_of_le (hpos 0) (hs.le_tsum 0 (fun k _ => (hpos k).le))
+  set β_cut : ℝ := (2 : ℝ) ^ (-(2 / 3 : ℝ))
+  have hβ_cut_pos : 0 < β_cut := by positivity
+  set β_max : ℝ := (zeta32 / (1 + δ')) ^ ((2 : ℝ) / 3)
+  have hβ_max_pos : 0 < β_max := by positivity
+  -- Case 1 uniform threshold u₁ > 0 for all 0 < β < β_cut
+  have hcomb_zero : Tendsto (fun u => C * (Ru u ^ 3 + β_cut * Ru u)) (𝓝[>] 0) (𝓝 0) := by
+    have h1 : Tendsto (fun u => Ru u ^ 3) (𝓝[>] 0) (𝓝 (0 ^ 3)) := hRu_zero.pow 3
+    have h2 : Tendsto (fun u => β_cut * Ru u) (𝓝[>] 0) (𝓝 (β_cut * 0)) := hRu_zero.const_mul β_cut
+    simpa using (h1.add h2).const_mul C
+  have hEv_u1 : ∀ᶠ u in 𝓝[>] (0 : ℝ), C * (Ru u ^ 3 + β_cut * Ru u) ≤ c₀ :=
+    hcomb_zero.eventually (Iic_mem_nhds hc₀)
+  obtain ⟨u₁, hu₁, hu₁_spec⟩ := Metric.mem_nhdsWithin_iff.1 hEv_u1
+  have hu₁_bound : ∀ u : ℝ, 0 < u → u < u₁ → C * (Ru u ^ 3 + β_cut * Ru u) ≤ c₀ := fun u hu0 hu1 =>
+    hu₁_spec ⟨by rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hu0]; exact hu1, hu0⟩
+  have hcut_iff : ∀ β : ℝ, 0 < β → (β < β_cut → β ^ ((3 : ℝ) / 2) < 1 / 2) := by
+    intro β hβ hlt
+    have h1 := Real.rpow_lt_rpow hβ.le hlt (by norm_num : (0 : ℝ) < 3 / 2)
+    have h2 : β_cut ^ ((3 : ℝ) / 2) = 1 / 2 := by
+      dsimp only [β_cut]
+      rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
+        show -(2 / 3 : ℝ) * (3 / 2 : ℝ) = -1 by norm_num, Real.rpow_neg_one]
+      norm_num
+    rwa [h2] at h1
+  have hmax_iff : ∀ β : ℝ, 0 < β → 1 + δ' ≤ zeta32 * β ^ (-(3 / 2 : ℝ)) → β ≤ β_max := by
+    intro β hβ hge
+    have h1 : β ^ ((3 : ℝ) / 2) ≤ zeta32 / (1 + δ') := by
+      rw [Real.rpow_neg hβ.le, ← div_eq_mul_inv] at hge
+      rw [le_div_iff₀ (by positivity)]
+      have hpos : 0 < β ^ ((3 : ℝ) / 2) := by positivity
+      have := (le_div_iff₀ hpos).1 hge
+      linarith
+    have h2 := Real.rpow_le_rpow (by positivity) h1 (by norm_num : (0 : ℝ) ≤ 2 / 3)
+    rw [← Real.rpow_mul hβ.le, show (3 / 2 : ℝ) * (2 / 3 : ℝ) = 1 by norm_num,
+      Real.rpow_one] at h2
+    exact h2
+  have hCase1_apply : ∀ ρ : ℝ, 0 < ρ → a * ρ ^ ((1 : ℝ) / 3) < u₁ →
+      ∀ T : ℝ, 0 < T → betaR ρ T < β_cut →
+        ∀ᶠ p : ℕ × ℝ in thermoLimit ρ,
+          0 < (partitionFunction3 v p.2 T p.1 0).re ∧
+          ∀ k ∈ Finset.Icc 1 p.1,
+            (partitionFunction3 v p.2 T (p.1 - k) 0).re / (partitionFunction3 v p.2 T p.1 0).re ≤
+              C_case1 * (3 / 4 : ℝ) ^ k := by
+    intro ρ hρ hu T hT hβlt
+    have hβpos : 0 < betaR ρ T := betaR_pos hρ hT
+    have hupos : 0 < a * ρ ^ ((1 : ℝ) / 3) := by positivity
+    have hRu0 : 0 ≤ Ru (a * ρ ^ ((1 : ℝ) / 3)) := hRu_nn _ hupos
+    have hle_c0 : C * (Ru (a * ρ ^ ((1 : ℝ) / 3)) ^ 3 + betaR ρ T * Ru (a * ρ ^ ((1 : ℝ) / 3))) ≤ c₀ := by
+      have h1 : betaR ρ T * Ru (a * ρ ^ ((1 : ℝ) / 3)) ≤ β_cut * Ru (a * ρ ^ ((1 : ℝ) / 3)) :=
+        mul_le_mul_of_nonneg_right hβlt.le hRu0
+      have h2 := hu₁_bound _ hupos hu
+      nlinarith
+    exact hCase1 ρ hρ T hT (hcut_iff _ hβpos hβlt) hle_c0
+  -- Case 2: compact covering of [β_cut, β_max]
+  by_cases hle_cut : β_max < β_cut
+  · refine ⟨u₁, hu₁, C_case1, hC_case1, 3 / 4, ⟨by norm_num, by norm_num⟩, ?_⟩
+    intro ρ hρ hu T hT hβge
+    have hβpos : 0 < betaR ρ T := betaR_pos hρ hT
+    exact hCase1_apply ρ hρ hu T hT (lt_of_le_of_lt (hmax_iff _ hβpos hβge) hle_cut)
+  · push Not at hle_cut
+    -- Every β₀ ∈ [β_cut, β_max] satisfies 1 < zeta32 * β₀ ^ (-(3/2))
+    have hgt1 : ∀ β₀ ∈ Set.Icc β_cut β_max, 0 < β₀ ∧ 1 < zeta32 * β₀ ^ (-(3 / 2 : ℝ)) := by
+      intro β₀ hβ₀
+      have hβ₀pos : 0 < β₀ := lt_of_lt_of_le hβ_cut_pos hβ₀.1
+      refine ⟨hβ₀pos, ?_⟩
+      have h1 : β₀ ^ ((3 : ℝ) / 2) ≤ zeta32 / (1 + δ') := by
+        have hp := Real.rpow_le_rpow hβ₀pos.le hβ₀.2 (by norm_num : (0 : ℝ) ≤ 3 / 2)
+        dsimp only [β_max] at hp
+        rw [← Real.rpow_mul (by positivity), show (2 / 3 : ℝ) * (3 / 2 : ℝ) = 1 by norm_num,
+          Real.rpow_one] at hp
+        exact hp
+      have hpow_pos : 0 < β₀ ^ ((3 : ℝ) / 2) := by positivity
+      have h2 : 1 + δ' ≤ zeta32 * β₀ ^ (-(3 / 2 : ℝ)) := by
+        rw [Real.rpow_neg hβ₀pos.le, ← div_eq_mul_inv, le_div_iff₀ hpow_pos]
+        have := (le_div_iff₀ (by positivity : (0 : ℝ) < 1 + δ')).1 h1
+        linarith
+      linarith
+    have hloc : ∀ β₀ : ℝ, ∃ (η u_loc C_loc z_loc : ℝ),
+        0 < η ∧ 0 < u_loc ∧ 0 < C_loc ∧ z_loc ∈ Set.Ioo (0 : ℝ) 1 ∧
+        (β₀ ∈ Set.Icc β_cut β_max →
+          ∀ ρ : ℝ, 0 < ρ → a * ρ ^ ((1 : ℝ) / 3) < u_loc →
+            ∀ T : ℝ, 0 < T → |betaR ρ T - β₀| < η →
+              ∀ᶠ p : ℕ × ℝ in thermoLimit ρ,
+                0 < (partitionFunction3 v p.2 T p.1 0).re ∧
+                ∀ k ∈ Finset.Icc 1 p.1,
+                  (partitionFunction3 v p.2 T (p.1 - k) 0).re / (partitionFunction3 v p.2 T p.1 0).re ≤
+                    C_loc * z_loc ^ k) := by
+      intro β₀
+      by_cases hmem : β₀ ∈ Set.Icc β_cut β_max
+      · obtain ⟨hβ₀pos, hβ₀gt⟩ := hgt1 β₀ hmem
+        obtain ⟨η, hη, u_loc, hu_loc, C_loc, hC_loc, z_loc, hz_loc, hspec⟩ := hCase2 β₀ hβ₀pos hβ₀gt
+        exact ⟨η, u_loc, C_loc, z_loc, hη, hu_loc, hC_loc, hz_loc, fun _ => hspec⟩
+      · exact ⟨1, 1, 1, 1 / 2, one_pos, one_pos, one_pos, ⟨by norm_num, by norm_num⟩,
+          fun h => absurd h hmem⟩
+    let ηf : ℝ → ℝ := fun β₀ => Classical.choose (hloc β₀)
+    let uf : ℝ → ℝ := fun β₀ => Classical.choose (Classical.choose_spec (hloc β₀))
+    let Cf : ℝ → ℝ := fun β₀ => Classical.choose (Classical.choose_spec (Classical.choose_spec (hloc β₀)))
+    let zf : ℝ → ℝ := fun β₀ =>
+      Classical.choose (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec (hloc β₀))))
+    have hspecf : ∀ β₀ : ℝ, 0 < ηf β₀ ∧ 0 < uf β₀ ∧ 0 < Cf β₀ ∧ zf β₀ ∈ Set.Ioo (0 : ℝ) 1 ∧
+        (β₀ ∈ Set.Icc β_cut β_max →
+          ∀ ρ : ℝ, 0 < ρ → a * ρ ^ ((1 : ℝ) / 3) < uf β₀ →
+            ∀ T : ℝ, 0 < T → |betaR ρ T - β₀| < ηf β₀ →
+              ∀ᶠ p : ℕ × ℝ in thermoLimit ρ,
+                0 < (partitionFunction3 v p.2 T p.1 0).re ∧
+                ∀ k ∈ Finset.Icc 1 p.1,
+                  (partitionFunction3 v p.2 T (p.1 - k) 0).re / (partitionFunction3 v p.2 T p.1 0).re ≤
+                    Cf β₀ * zf β₀ ^ k) :=
+      fun β₀ => Classical.choose_spec (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec (hloc β₀))))
+    have hcov : Set.Icc β_cut β_max ⊆ ⋃ β₀ ∈ Set.Icc β_cut β_max, Metric.ball β₀ (ηf β₀) := by
+      intro β hβ
+      exact Set.mem_biUnion hβ (Metric.mem_ball_self (hspecf β).1)
+    obtain ⟨S, hSsub, hSfin, hScov⟩ := isCompact_Icc.elim_finite_subcover_image
+      (fun β₀ _ => Metric.isOpen_ball) hcov
+    let Sf : Finset ℝ := hSfin.toFinset
+    have hSne : Sf.Nonempty := by
+      have hmem : β_cut ∈ Set.Icc β_cut β_max := ⟨le_rfl, hle_cut⟩
+      obtain ⟨β₀, hβ₀S, _⟩ := Set.mem_iUnion₂.1 (hScov hmem)
+      exact ⟨β₀, hSfin.mem_toFinset.2 hβ₀S⟩
+    let u₀ : ℝ := min u₁ (Sf.inf' hSne uf)
+    let C₁ : ℝ := max C_case1 (Sf.sup' hSne Cf)
+    let z : ℝ := max (3 / 4 : ℝ) (Sf.sup' hSne zf)
+    have hu₀ : 0 < u₀ := lt_min hu₁ ((Finset.lt_inf'_iff hSne).2 fun β₀ _ => (hspecf β₀).2.1)
+    have hC₁ : 0 < C₁ := lt_of_lt_of_le hC_case1 (le_max_left _ _)
+    have hz : z ∈ Set.Ioo (0 : ℝ) 1 :=
+      ⟨lt_of_lt_of_le (by norm_num) (le_max_left _ _),
+       max_lt (by norm_num) ((Finset.sup'_lt_iff hSne).2 fun β₀ _ => (hspecf β₀).2.2.2.1.2)⟩
+    refine ⟨u₀, hu₀, C₁, hC₁, z, hz, fun ρ hρ hu T hT hβge => ?_⟩
+    have hβpos : 0 < betaR ρ T := betaR_pos hρ hT
+    have hβle : betaR ρ T ≤ β_max := hmax_iff _ hβpos hβge
+    by_cases hlt : betaR ρ T < β_cut
+    · have hu1 : a * ρ ^ ((1 : ℝ) / 3) < u₁ := lt_of_lt_of_le hu (min_le_left _ _)
+      refine (hCase1_apply ρ hρ hu1 T hT hlt).mono fun p hp => ⟨hp.1, fun k hk => ?_⟩
+      refine (hp.2 k hk).trans ?_
+      exact mul_le_mul (le_max_left _ _)
+        (pow_le_pow_left₀ (by norm_num) (le_max_left _ _) k) (by positivity) hC₁.le
+    · push Not at hlt
+      have hmemIcc : betaR ρ T ∈ Set.Icc β_cut β_max := ⟨hlt, hβle⟩
+      obtain ⟨β₀, hβ₀S, hball⟩ := Set.mem_iUnion₂.1 (hScov hmemIcc)
+      have hβ₀Sf : β₀ ∈ Sf := hSfin.mem_toFinset.2 hβ₀S
+      have hdist : |betaR ρ T - β₀| < ηf β₀ := by
+        simpa [Metric.mem_ball, Real.dist_eq] using hball
+      have hu_loc : a * ρ ^ ((1 : ℝ) / 3) < uf β₀ :=
+        lt_of_lt_of_le hu ((min_le_right _ _).trans (Finset.inf'_le uf hβ₀Sf))
+      have hev := (hspecf β₀).2.2.2.2 (hSsub hβ₀S) ρ hρ hu_loc T hT hdist
+      refine hev.mono fun p hp => ⟨hp.1, fun k hk => ?_⟩
+      refine (hp.2 k hk).trans ?_
+      have hCle : Cf β₀ ≤ C₁ := (Finset.le_sup' Cf hβ₀Sf).trans (le_max_right _ _)
+      have hzle : zf β₀ ≤ z := (Finset.le_sup' zf hβ₀Sf).trans (le_max_right _ _)
+      have hz0 : 0 ≤ zf β₀ := (hspecf β₀).2.2.2.1.1.le
+      exact mul_le_mul hCle (pow_le_pow_left₀ hz0 hzle k) (pow_nonneg hz0 k) hC₁.le
+
 /-- **Concrete Theorem 1.1(b)** for `superfluidFraction3 v L T N`:
 for every admissible interaction `(v, a)` (hard spheres or soft repulsive pair potential),
-assuming ONLY the cited partition-function ratio bound `PriceSupercriticalRatio v a`
-(`[Pri26, Section 2, Proposition 3, Steps 2–6]`), for every `ε ∈ (0, 1)` there exists `ρ₀ > 0`
-such that for all `0 < ρ < ρ₀` and every `T ≥ (1 + ε) T_id(ρ)`, there exist `C, γ > 0` with
-`0 ≤ f_s(N, L, T) ≤ C L⁵ e^{-γ L}` eventually along `thermoLimit ρ`, and `f_s(N, L, T) → 0`. -/
+assuming ONLY the cited pointwise/local partition-function ratio bound
+`PriceSupercriticalPointwise v a` (`[Pri26, Section 2, Proposition 3, Steps 2–6]`), proves the
+`β`-uniform ratio bound via `beta_uniform_supercritical_ratio` and yields `0 ≤ f_s ≤ C L⁵ e^{-γ L}`
+and `f_s → 0` for all `T ≥ (1 + ε) T_id(ρ)`. -/
 theorem thm_1_1_b_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissibleInteraction v a)
-    (hPrice : PriceSupercriticalRatio v a) (ε : ℝ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
+    (hPrice : PriceSupercriticalPointwise v a) (ε : ℝ) (hε : ε ∈ Set.Ioo (0 : ℝ) 1) :
     ∃ ρ₀ > 0, ∀ ρ ∈ Set.Ioo 0 ρ₀, ∀ T : ℝ, (1 + ε) * Tid ρ ≤ T →
       (∃ C > 0, ∃ γ > 0, ∀ᶠ p : ℕ × ℝ in thermoLimit ρ,
         0 ≤ superfluidFraction3 v p.2 T p.1 ∧
@@ -1320,13 +1492,14 @@ theorem thm_1_1_b_concrete (v : ℝ → ℝ≥0∞) (a : ℝ) (hv : IsAdmissible
     rcases hv with ⟨h1, _⟩ | ⟨_, h2⟩
     · exact h1
     · exact h2.scat_pos
+  have hUnif : PriceSupercriticalRatio v a := beta_uniform_supercritical_ratio ha hPrice
   have hvm : Measurable v := IsAdmissibleInteraction.measurable hv
   set δ' : ℝ := (1 + ε) ^ ((3 : ℝ) / 2) - 1
   have h1ε : (1 : ℝ) < 1 + ε := by linarith [hε.1]
   have hδ' : 0 < δ' := by
     have : (1 : ℝ) < (1 + ε) ^ ((3 : ℝ) / 2) := Real.one_lt_rpow h1ε (by norm_num)
     linarith
-  obtain ⟨u₀, hu₀, C₁, hC₁, z, hz, hrat⟩ := hPrice δ' hδ'
+  obtain ⟨u₀, hu₀, C₁, hC₁, z, hz, hrat⟩ := hUnif δ' hδ'
   refine ⟨(u₀ / a) ^ (3 : ℕ), by positivity, fun ρ hρ T hT => ?_⟩
   have hz32 : 0 < zeta32 := by
     unfold zeta32

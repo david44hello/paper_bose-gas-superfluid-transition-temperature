@@ -15,6 +15,8 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Topology.Order.Real
 public import Mathlib.Probability.CondVar
 public import Mathlib.Probability.Independence.Conditional
+public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
+public import Mathlib.Probability.Kernel.Composition.Prod
 public import Mathlib.Probability.Moments.ComplexMGF
 public import Mathlib.Probability.Moments.Variance
 
@@ -252,11 +254,42 @@ noncomputable def cycleSeries (Z : ℕ → ℝ) (N : ℕ) (S β : ℝ) : ℝ :=
 
 /-! ## Cited external inputs from Liam Price [Pri26] -/
 
-/-- **Cited input ([Pri26, Section 2, Proposition 3, Steps 2–6], equation (5.1))**:
+/-- **Cited pointwise/local input ([Pri26, Section 2, Proposition 3, Steps 2–6])**:
+- **Case 1 (`β^{3/2} < 1/2`)**: uses the fixed ratio `z = 3/4` whenever the interaction loss
+  `C * (R_u(u)^3 + β * R_u(u)) ≤ c₀`, where `R_u(u) ≥ 0` and `R_u(u) → 0` as `u ↓ 0`.
+- **Case 2 (local around each `β₀` with `ζ(3/2) β₀^{-3/2} > 1`)**: around every fixed `β₀ > 0`
+  strictly above condensation, there is a neighborhood `|β - β₀| < η` with local threshold
+  `u_loc > 0`, prefactor `C_loc > 0`, and decay ratio `z_loc ∈ (0, 1)`.
+Uniformity in `β` over all `ζ(3/2) β^{-3/2} ≥ 1 + δ'` (`PriceSupercriticalRatio`) is NOT assumed
+here; it is proved in `Model3D.beta_uniform_supercritical_ratio`. -/
+def PriceSupercriticalPointwise (v : ℝ → ℝ≥0∞) (a : ℝ) : Prop :=
+  (∃ (C c₀ C₁ : ℝ) (Ru : ℝ → ℝ),
+    0 < C ∧ 0 < c₀ ∧ 0 < C₁ ∧ (∀ u > 0, 0 ≤ Ru u) ∧ Tendsto Ru (𝓝[>] 0) (𝓝 0) ∧
+    ∀ ρ : ℝ, 0 < ρ → ∀ T : ℝ, 0 < T →
+      (betaR ρ T) ^ ((3 : ℝ) / 2) < 1 / 2 →
+      let u := a * ρ ^ ((1 : ℝ) / 3)
+      C * (Ru u ^ 3 + betaR ρ T * Ru u) ≤ c₀ →
+      ∀ᶠ p : ℕ × ℝ in thermoLimit ρ,
+        0 < (partitionFunction3 v p.2 T p.1 0).re ∧
+        ∀ k ∈ Finset.Icc 1 p.1,
+          (partitionFunction3 v p.2 T (p.1 - k) 0).re / (partitionFunction3 v p.2 T p.1 0).re ≤
+            C₁ * (3 / 4 : ℝ) ^ k) ∧
+  (∀ β₀ : ℝ, 0 < β₀ → 1 < zeta32 * β₀ ^ (-(3 / 2 : ℝ)) →
+    ∃ η > 0, ∃ u_loc > 0, ∃ C_loc > 0, ∃ z_loc ∈ Set.Ioo (0 : ℝ) 1,
+      ∀ ρ : ℝ, 0 < ρ → a * ρ ^ ((1 : ℝ) / 3) < u_loc →
+        ∀ T : ℝ, 0 < T → |betaR ρ T - β₀| < η →
+          ∀ᶠ p : ℕ × ℝ in thermoLimit ρ,
+            0 < (partitionFunction3 v p.2 T p.1 0).re ∧
+            ∀ k ∈ Finset.Icc 1 p.1,
+              (partitionFunction3 v p.2 T (p.1 - k) 0).re / (partitionFunction3 v p.2 T p.1 0).re ≤
+                C_loc * z_loc ^ k)
+
+/-- **Uniform-in-`β` supercritical ratio bound (Section 5, equation (5.1))**:
 Above `(1 + ε) T_id(ρ)` (equivalently `ζ(3/2) β^{-3/2} ≥ 1 + δ'`), for sufficiently small dilute
 parameter `u = a ρ^{1/3} < u₀`, the canonical partition functions satisfy the `β`-uniform
 geometric ratio bound `Z_{N-k} / Z_N ≤ C₁ z^k` (`1 ≤ k ≤ N`, `z ∈ (0, 1)`) for all sufficiently
-large `L` along `N / L³ → ρ`. -/
+large `L` along `N / L³ → ρ`. Proved from `PriceSupercriticalPointwise` in
+`Model3D.beta_uniform_supercritical_ratio`. -/
 def PriceSupercriticalRatio (v : ℝ → ℝ≥0∞) (a : ℝ) : Prop :=
   ∀ δ' : ℝ, 0 < δ' → ∃ u₀ > 0, ∃ C₁ > 0, ∃ z ∈ Set.Ioo (0 : ℝ) 1,
     ∀ ρ : ℝ, 0 < ρ → a * ρ ^ ((1 : ℝ) / 3) < u₀ →
@@ -360,29 +393,299 @@ structure DiluteSubcriticalSeq (a ε : ℝ) where
   hβu_regime : Tendsto (fun k => betaR (ρ k) (T k) * (a * (ρ k) ^ ((1 : ℝ) / 3))) atTop (𝓝 0) ∨
     ∃ c > 0, ∀ k, c ≤ betaR (ρ k) (T k) * (a * (ρ k) ^ ((1 : ℝ) / 3))
 
-/-- **Cited subcritical inputs from Liam Price [Pri26]** along any dilute subcritical subsequence
-`seq : DiluteSubcriticalSeq a ε`:
-- **P1 ([Pri26, Lemma 10, Sec. 9.1–9.2, Eq. (69)–(70)])**: positive arm-interaction expansion
-  augmented space `(Ω, m₀, μ)` whose `W`-marginal equals the concrete finite-volume winding law
-  (whose MGF and Pollock–Ceperley identities are proved unconditionally in `lemma_2_1_concrete`),
-  with `W = w₀ + X + Y` and bipartite permanent weights `(Kin, Kout)` given `𝓕`.
-- **P2 ([Pri26, Sec. 10, Eq. (75)])**: coarse bad set `D ⊂ (ℤ / n ℤ)³` on the hierarchical
-  `b₀`-grid satisfying `HasExpBadBound μ D p₀`.
-- **P3 ([Pri26, Sec. 10, Steps 3–4])**: given our closed coarse winding-one routing kernel from
-  `prop_3_1_closed_routes`, Price's single-level random safe portal refinement obeys the per-level
-  bound (4.7) and `I_fine ≤ C₃ b₀ I_1`.
-- **P4 ([Pri26, Sec. 8.2, 9.3, 11.2–11.3, Eq. (71)–(72), (79)–(80)])**: retained mark law `π_mark`
-  with density domination `G₂`, supply `≥ c₁ r`, check-deletion factor `(1 - C_r s_0³)⁻¹`,
-  supplying the coupled cyclic-reassignment pair `(L₀, L₁)` whose `𝓕`-marginals agree, whose
-  incoming winding shift is `1` on acceptance, and whose overlap & label-coincidence bounds hold. -/
+/-- Projection from the fine discrete torus `(ℤ / (n₁ * b₀) ℤ)³` to its level-1 parent torus
+`(ℤ / n₁ ℤ)³` by integer division of each coordinate by `b₀`. -/
+def parentCube {n₁ : ℕ} (b0 : ℕ) (v : Lorus (n₁ * b0)) : Lorus n₁ :=
+  fun c => ((v c).val / b0 : ZMod n₁)
+
+/-- Fine cube `v ∈ (ℤ / nf ℤ)³` of side length `r` inside `[0, S)³` (`S = nf * r`):
+a point `x ∈ Space3` lies in cube `v` if `x c ∈ [r * (v c).val, r * ((v c).val + 1))` for all
+`c : Fin 3`. -/
+def inFineCube {nf : ℕ} (r : ℝ) (v : Lorus nf) (x : Space3) : Prop :=
+  ∀ c : Fin 3, r * ((v c).val : ℝ) ≤ x c ∧ x c < r * (((v c).val : ℝ) + 1)
+
+/-- Finite-volume path-space data for one system `(N, L, S)` along a dilute subcritical
+subsequence, given the concrete winding law `(ΩW, μW, Wmodel)` from `lemma_2_1_concrete` and our
+unconditional coarse routing kernel `(Aux, ν, route_family)` from `prop_3_1_closed_routes`.
+Bundles both the cited `[Pri26]` subcritical path-space constructions (Lemma 10, Sections 8.2,
+9.1–9.3, 10, 11.2–11.3) and this paper's Section 4 path-space realization interfaces (augmented
+`W`-marginal equality, `W = w₀ + X + Y`, and `𝓕`-conditional permanent expectations of Lemma 4.1;
+fine winding-`(1, 0, 0)` good-cycle refinement and zero-terminal-block color-class decomposition
+of Lemma 4.2; unit-mass cyclic-reassignment likelihoods, unpinned closed-cycle check-deletion
+overlap bounds, label-coincidence conditional independence/probability bound, and coupled
+realization `(Φ₀, Φ₁)` with `π_𝓕 ∘ Φ₁ = π_𝓕 ∘ Φ₀` and short-lift displacement change formula of
+Proposition 4.3). The downstream Section 4 analytic, geometric, and probabilistic deductions
+(coarse Proposition 3.1 transfer, conditional per-level bound (4.7), `I_fine ≤ (61^3 C₂) b₀ I_1`,
+downward iteration (4.5), equal `𝓕`-marginals, `≥ 1/2` incoming winding shift, two-draw
+`E[(L_i - 1)²]` identity, label-coincidence conditional MGF bound, and chi-square assembly) are
+proved in Lean in `Subcritical/Coupling.lean` and `Subcritical/Theorem11a.lean`. -/
+structure SubcriticalBundle
+    (b0 M_col n₀ n J : ℕ) [NeZero b0] [NeZero n]
+    (A_step B_step C2 G2 c1 C4 p₀ κ0 S r : ℝ)
+    (Aux : Type) [MeasurableSpace Aux] (ν_coarse : Measure Aux)
+    (route : Finset (Lorus n) → Aux → Option (List (Lorus n)))
+    (ΩW : Type) [MeasurableSpace ΩW] (μW : Measure ΩW) (Wmodel : ΩW → ℝ) where
+  hn₀n : n₀ ≤ n
+  ΩE : Type
+  mE : MeasurableSpace ΩE
+  μE : @Measure ΩE mE
+  hprobE : @IsProbabilityMeasure ΩE mE μE
+  ΩM : Type
+  mM : MeasurableSpace ΩM
+  π_mark : @ProbabilityTheory.Kernel ΩE ΩM mE mM
+  hmark : @ProbabilityTheory.IsMarkovKernel ΩE ΩM mE mM π_mark
+  FSpace : Type
+  mF : MeasurableSpace FSpace
+  πF : ΩE × ΩM → FSpace
+  hπFm : @Measurable (ΩE × ΩM) FSpace (@Prod.instMeasurableSpace ΩE ΩM mE mM) mF πF
+  Sel : Type
+  mSel : MeasurableSpace Sel
+  ν_sel : @ProbabilityTheory.Kernel ΩE Sel mE mSel
+  hnsel : @ProbabilityTheory.IsMarkovKernel ΩE Sel mE mSel ν_sel
+  hSB2 : @StandardBorelSpace (ΩE × (Sel × Sel))
+    (@Prod.instMeasurableSpace ΩE (Sel × Sel) mE (@Prod.instMeasurableSpace Sel Sel mSel mSel))
+  -- P2: coarse bad set & exact Proposition 3.1 coarse draw
+  D : ΩE → Finset (Lorus n)
+  hDmeas : @Measurable ΩE (Finset (Lorus n)) mE _ D
+  hDbad : @HasExpBadBound ΩE mE μE n D p₀
+  coarseAux : Sel → Aux
+  hca_meas : @Measurable Sel Aux mSel _ coarseAux
+  hca_map : ∀ ωe, @Measure.map Sel Aux mSel _ coarseAux (ν_sel ωe) = ν_coarse
+  -- P1: augmented winding space & bipartite permanent factorization
+  W : ΩE × ΩM → ℝ
+  w0 : ΩE × ΩM → ℝ
+  X : ΩE × ΩM → ℝ
+  Y : ΩE × ΩM → ℝ
+  mFree : ΩE × ΩM → ℕ
+  Kin : ∀ x, Fin (mFree x) → Fin (mFree x) → ℝ
+  Kout : ∀ x, Fin (mFree x) → Fin (mFree x) → ℝ
+  fIn : ∀ x, Equiv.Perm (Fin (mFree x)) → ℝ
+  fOut : ∀ x, Equiv.Perm (Fin (mFree x)) → ℝ
+  hWmeas : let _ := mE; let _ := mM; Measurable W
+  hWlaw : let _ := mE; let _ := mM; Measure.map W (μE.compProd π_mark) = Measure.map Wmodel μW
+  hdecomp : W = w0 + X + Y
+  hw0m : StronglyMeasurable[MeasurableSpace.comap πF mF] w0
+  hw0 : let _ := mE; let _ := mM; MemLp w0 2 (μE.compProd π_mark)
+  hX : let _ := mE; let _ := mM; MemLp X 2 (μE.compProd π_mark)
+  hY : let _ := mE; let _ := mM; MemLp Y 2 (μE.compProd π_mark)
+  hXmeas : let _ := mE; let _ := mM; Measurable X
+  hZin : let _ := mE; let _ := mM; ∀ᵐ x ∂(μE.compProd π_mark), matPerm (Kin x) ≠ 0
+  hZout : let _ := mE; let _ := mM; ∀ᵐ x ∂(μE.compProd π_mark), matPerm (Kout x) ≠ 0
+  hEXY : let _ := mE; let _ := mM;
+    (μE.compProd π_mark)[X * Y | MeasurableSpace.comap πF mF] =ᵐ[μE.compProd π_mark] fun x =>
+      ∑ pr : Equiv.Perm (Fin (mFree x)) × Equiv.Perm (Fin (mFree x)),
+        ((∏ i, Kin x i (pr.1 i)) * (∏ j, Kout x j (pr.2 j)) /
+          (matPerm (Kin x) * matPerm (Kout x))) * (fIn x pr.1 * fOut x pr.2)
+  hEX : let _ := mE; let _ := mM;
+    (μE.compProd π_mark)[X | MeasurableSpace.comap πF mF] =ᵐ[μE.compProd π_mark] fun x =>
+      ∑ pr : Equiv.Perm (Fin (mFree x)) × Equiv.Perm (Fin (mFree x)),
+        ((∏ i, Kin x i (pr.1 i)) * (∏ j, Kout x j (pr.2 j)) /
+          (matPerm (Kin x) * matPerm (Kout x))) * fIn x pr.1
+  hEY : let _ := mE; let _ := mM;
+    (μE.compProd π_mark)[Y | MeasurableSpace.comap πF mF] =ᵐ[μE.compProd π_mark] fun x =>
+      ∑ pr : Equiv.Perm (Fin (mFree x)) × Equiv.Perm (Fin (mFree x)),
+        ((∏ i, Kin x i (pr.1 i)) * (∏ j, Kout x j (pr.2 j)) /
+          (matPerm (Kin x) * matPerm (Kout x))) * fOut x pr.2
+  -- P3: multiscale refinement filtration & non-terminal color classes
+  G : ℕ → MeasurableSpace (ΩE × (Sel × Sel))
+  H : MeasurableSpace (ΩE × (Sel × Sel))
+  I_nat : ℕ → ΩE × (Sel × Sel) → ℕ
+  π₁ : ΩE → Sel → List (Lorus (n * b0 ^ (J - 1)))
+  γ_fine : ΩE → Sel → List (Lorus ((n * b0 ^ (J - 1)) * b0))
+  hG : ∀ j, G j ≤ @Prod.instMeasurableSpace ΩE (Sel × Sel) mE (@Prod.instMeasurableSpace Sel Sel mSel mSel)
+  hGmono : ∀ j, G (j + 1) ≤ G j
+  hH : H ≤ @Prod.instMeasurableSpace ΩE (Sel × Sel) mE (@Prod.instMeasurableSpace Sel Sel mSel mSel)
+  hE2G : MeasurableSet[G J]
+    {y : ΩE × (Sel × Sel) | (route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome}
+  hE2H : MeasurableSet[H]
+    {y : ΩE × (Sel × Sel) | (route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome}
+  hIm : ∀ j, Measurable[G j] (I_nat j)
+  hIbdd : ∀ j, ∃ M : ℕ, ∀ y, I_nat j y ≤ M
+  hIJ_eq : ∀ y, I_nat J y = match route (D y.1) (coarseAux y.2.1), route (D y.1) (coarseAux y.2.2) with
+    | some γ, some γ' => encounterCount 1 γ γ'
+    | _, _ => 0
+  hI1_eq : ∀ y, (route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome →
+    I_nat 1 y = @encounterCount (n * b0 ^ (J - 1))
+      ⟨Nat.mul_ne_zero (NeZero.ne n) (pow_ne_zero _ (NeZero.ne b0))⟩
+      1 (π₁ y.1 y.2.1) (π₁ y.1 y.2.2)
+  hIfm : Measurable[H] (fun y : ΩE × (Sel × Sel) =>
+    if (route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome then
+      (@encounterCount ((n * b0 ^ (J - 1)) * b0)
+        ⟨Nat.mul_ne_zero (Nat.mul_ne_zero (NeZero.ne n) (pow_ne_zero _ (NeZero.ne b0))) (NeZero.ne b0)⟩
+        30 (γ_fine y.1 y.2.1) (γ_fine y.1 y.2.2) : ℝ)
+    else 0)
+  hIfbdd : ∃ M : ℝ, ∀ y : ΩE × (Sel × Sel),
+    (if (route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome then
+      (@encounterCount ((n * b0 ^ (J - 1)) * b0)
+        ⟨Nat.mul_ne_zero (Nat.mul_ne_zero (NeZero.ne n) (pow_ne_zero _ (NeZero.ne b0))) (NeZero.ne b0)⟩
+        30 (γ_fine y.1 y.2.1) (γ_fine y.1 y.2.2) : ℝ)
+    else 0) ≤ M
+  hγ_ref : ∀ x : ΩE × Sel, (route (D x.1) (coarseAux x.2)).isSome →
+    IsGoodWindingCycle ∅ (γ_fine x.1 x.2) ∧
+    (∀ v ∈ γ_fine x.1 x.2, parentCube b0 v ∈ π₁ x.1 x.2) ∧
+    (∀ B ∈ π₁ x.1 x.2,
+      (((γ_fine x.1 x.2).toFinset.filter fun v => parentCube b0 v = B).card : ℝ) ≤ C2 * (b0 : ℝ))
+  hcolor : ∀ j, 2 ≤ j → j ≤ J →
+    let _ := mE
+    let _ := mSel
+    let _ := hprobE
+    let _ := hnsel
+    let _ := hSB2
+    let _ : MeasurableSpace (ΩE × (Sel × Sel)) :=
+      @Prod.instMeasurableSpace ΩE (Sel × Sel) mE (@Prod.instMeasurableSpace Sel Sel mSel mSel)
+    let μ₂ : Measure (ΩE × (Sel × Sel)) := μE.compProd (ν_sel.prod ν_sel)
+    ∀ᵐ y ∂μ₂,
+      ∃ X_col : Fin M_col → Fin (I_nat j y) → ΩE × (Sel × Sel) → ℝ,
+        (∀ c i, Measurable (X_col c i)) ∧
+        (∀ c, ProbabilityTheory.iIndepFun (X_col c) (ProbabilityTheory.condExpKernel μ₂ (G j) y)) ∧
+        (∀ c i y', 0 ≤ X_col c i y') ∧
+        (∀ c i y', X_col c i y' ≤ B_step * (b0 : ℝ)) ∧
+        (∀ c i, ∫ y', X_col c i y' ∂(ProbabilityTheory.condExpKernel μ₂ (G j) y) ≤ A_step / (b0 : ℝ)) ∧
+        (∀ᵐ y' ∂(ProbabilityTheory.condExpKernel μ₂ (G j) y),
+          (I_nat (j - 1) y' : ℝ) ≤ ∑ c, ∑ i, X_col c i y')
+  -- P4: disjoint retained home pools, independent uniform label picks, conditional likelihoods
+  pool : ΩE → Lorus ((n * b0 ^ (J - 1)) * b0) → Finset ℕ
+  pick : Sel → Lorus ((n * b0 ^ (J - 1)) * b0) → ℕ
+  hdisj : ∀ ωe v w, v ≠ w → Disjoint (pool ωe v) (pool ωe w)
+  hpool : ∀ x : ΩE × Sel, (route (D x.1) (coarseAux x.2)).isSome → ∀ v ∈ γ_fine x.1 x.2,
+    c1 * r ≤ ((pool x.1 v).card : ℝ) ∧ pick x.2 v ∈ pool x.1 v
+  hq_meas : let _ := mE; let _ := mSel;
+    let _ : MeasurableSpace (ΩE × (Sel × Sel)) :=
+      @Prod.instMeasurableSpace ΩE (Sel × Sel) mE (@Prod.instMeasurableSpace Sel Sel mSel mSel)
+    Measurable (fun y : ΩE × (Sel × Sel) =>
+      if (route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome then
+        (((γ_fine y.1 y.2.1).toFinset.image (pick y.2.1)) ∩
+          ((γ_fine y.1 y.2.2).toFinset.image (pick y.2.2))).card
+      else 0)
+  hcond_acc :
+    let _ := mE
+    let _ := mSel
+    let _ := hprobE
+    let _ := hnsel
+    let _ := hSB2
+    let _ : MeasurableSpace (ΩE × (Sel × Sel)) :=
+      @Prod.instMeasurableSpace ΩE (Sel × Sel) mE (@Prod.instMeasurableSpace Sel Sel mSel mSel)
+    let μ₂ : Measure (ΩE × (Sel × Sel)) := μE.compProd (ν_sel.prod ν_sel)
+    ∀ᵐ y ∂μ₂, ((route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome) →
+      let Sy := (γ_fine y.1 y.2.1).toFinset ∩ (γ_fine y.1 y.2.2).toFinset
+      let Z : Lorus ((n * b0 ^ (J - 1)) * b0) → ΩE × (Sel × Sel) → ℕ := fun v y' =>
+        if pick y'.2.1 v = pick y'.2.2 v then 1 else 0
+      (∀ᵐ y' ∂(ProbabilityTheory.condExpKernel μ₂ H y),
+        ((route (D y'.1) (coarseAux y'.2.1)).isSome ∧ (route (D y'.1) (coarseAux y'.2.2)).isSome) ∧
+        γ_fine y'.1 y'.2.1 = γ_fine y.1 y.2.1 ∧
+        γ_fine y'.1 y'.2.2 = γ_fine y.1 y.2.2 ∧ pool y'.1 = pool y.1) ∧
+      (∀ v ∈ Sy, Measurable (Z v)) ∧
+      ProbabilityTheory.iIndepFun (fun v : Sy => Z v.1) (ProbabilityTheory.condExpKernel μ₂ H y) ∧
+      (∀ v ∈ Sy, (ProbabilityTheory.condExpKernel μ₂ H y).real {y' | Z v y' = 1} ≤
+        ((pool y.1 v).card : ℝ)⁻¹)
+  hcond_rej :
+    let _ := mE
+    let _ := mSel
+    let _ := hprobE
+    let _ := hnsel
+    let _ := hSB2
+    let _ : MeasurableSpace (ΩE × (Sel × Sel)) :=
+      @Prod.instMeasurableSpace ΩE (Sel × Sel) mE (@Prod.instMeasurableSpace Sel Sel mSel mSel)
+    let μ₂ : Measure (ΩE × (Sel × Sel)) := μE.compProd (ν_sel.prod ν_sel)
+    ∀ᵐ y ∂μ₂, ¬((route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome) →
+      ∀ᵐ y' ∂(ProbabilityTheory.condExpKernel μ₂ H y),
+        ¬((route (D y'.1) (coarseAux y'.2.1)).isSome ∧ (route (D y'.1) (coarseAux y'.2.2)).isSome)
+  R0 : ΩE → Sel → ΩM → ℝ
+  R1 : ΩE → Sel → ΩM → ℝ
+  K_R : ℝ
+  hKR : 0 ≤ K_R
+  hR0m : @Measurable ((ΩE × Sel) × ΩM) ℝ
+    (@Prod.instMeasurableSpace (ΩE × Sel) ΩM (@Prod.instMeasurableSpace ΩE Sel mE mSel) mM) _
+    (fun p => R0 p.1.1 p.1.2 p.2)
+  hR1m : @Measurable ((ΩE × Sel) × ΩM) ℝ
+    (@Prod.instMeasurableSpace (ΩE × Sel) ΩM (@Prod.instMeasurableSpace ΩE Sel mE mSel) mM) _
+    (fun p => R1 p.1.1 p.1.2 p.2)
+  hR0bd : ∀ ωe ξ u, 0 ≤ R0 ωe ξ u ∧ R0 ωe ξ u ≤ K_R
+  hR1bd : ∀ ωe ξ u, 0 ≤ R1 ωe ξ u ∧ R1 ωe ξ u ≤ K_R
+  hR0mass : ∀ ωe ξ, ∫ u, R0 ωe ξ u ∂(π_mark ωe) = 1
+  hR1mass : ∀ ωe ξ, ∫ u, R1 ωe ξ u ∂(π_mark ωe) = 1
+  hRrej : ∀ ωe ξ, ¬(route (D ωe) (coarseAux ξ)).isSome → ∀ u, R0 ωe ξ u = 1 ∧ R1 ωe ξ u = 1
+  Cr : ℝ
+  s03 : ℝ
+  hCr0 : 0 ≤ Cr * s03
+  hCr2 : Cr * s03 ≤ 1 / 2
+  hC4small : 2 * (C4 + 1) * (Cr * s03) ≤ κ0 / 2
+  k0_del : ΩE × (Sel × Sel) → ℕ
+  k1_del : ΩE × (Sel × Sel) → ℕ
+  hA0_bd : ∀ y : ΩE × (Sel × Sel),
+    ((route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome) →
+    (k0_del y : ℝ) ≤ C4 * (@encounterCount ((n * b0 ^ (J - 1)) * b0)
+      ⟨Nat.mul_ne_zero (Nat.mul_ne_zero (NeZero.ne n) (pow_ne_zero _ (NeZero.ne b0))) (NeZero.ne b0)⟩
+      30 (γ_fine y.1 y.2.1) (γ_fine y.1 y.2.2) : ℝ) ∧
+    (∫ u, R0 y.1 y.2.1 u * R0 y.1 y.2.2 u ∂(π_mark y.1)) ≤
+      (1 - Cr * s03)⁻¹ ^ k0_del y * (G2 * (1 - Cr * s03)⁻¹) ^
+        (((γ_fine y.1 y.2.1).toFinset.image (pick y.2.1)) ∩
+          ((γ_fine y.1 y.2.2).toFinset.image (pick y.2.2))).card
+  hA1_bd : ∀ y : ΩE × (Sel × Sel),
+    ((route (D y.1) (coarseAux y.2.1)).isSome ∧ (route (D y.1) (coarseAux y.2.2)).isSome) →
+    (k1_del y : ℝ) ≤ C4 * (@encounterCount ((n * b0 ^ (J - 1)) * b0)
+      ⟨Nat.mul_ne_zero (Nat.mul_ne_zero (NeZero.ne n) (pow_ne_zero _ (NeZero.ne b0))) (NeZero.ne b0)⟩
+      30 (γ_fine y.1 y.2.1) (γ_fine y.1 y.2.2) : ℝ) ∧
+    (∫ u, R1 y.1 y.2.1 u * R1 y.1 y.2.2 u ∂(π_mark y.1)) ≤
+      (1 - Cr * s03)⁻¹ ^ k1_del y * (G2 * (1 - Cr * s03)⁻¹) ^
+        (((γ_fine y.1 y.2.1).toFinset.image (pick y.2.1)) ∩
+          ((γ_fine y.1 y.2.2).toFinset.image (pick y.2.2))).card
+  -- P4 coupled cyclic-reassignment realization (Φ0, Φ1)
+  Ωc : Type
+  mc : MeasurableSpace Ωc
+  μc : @Measure Ωc mc
+  hprobc : @IsProbabilityMeasure Ωc mc μc
+  Φ0 : Ωc → ΩE × ΩM
+  Φ1 : Ωc → ΩE × ΩM
+  sel_c : Ωc → ΩE × Sel
+  hΦ0m : @Measurable Ωc (ΩE × ΩM) mc (@Prod.instMeasurableSpace ΩE ΩM mE mM) Φ0
+  hΦ1m : @Measurable Ωc (ΩE × ΩM) mc (@Prod.instMeasurableSpace ΩE ΩM mE mM) Φ1
+  hselm : @Measurable Ωc (ΩE × Sel) mc (@Prod.instMeasurableSpace ΩE Sel mE mSel) sel_c
+  hmap0 : @Measure.map Ωc (ΩE × ΩM) mc (@Prod.instMeasurableSpace ΩE ΩM mE mM) Φ0 μc =
+    (@Measure.compProd ΩE ΩM mE mM μE π_mark).withDensity
+      (fun x => ENNReal.ofReal (∫ ξ, R0 x.1 ξ x.2 ∂(ν_sel x.1)))
+  hmap1 : @Measure.map Ωc (ΩE × ΩM) mc (@Prod.instMeasurableSpace ΩE ΩM mE mM) Φ1 μc =
+    (@Measure.compProd ΩE ΩM mE mM μE π_mark).withDensity
+      (fun x => ENNReal.ofReal (∫ ξ, R1 x.1 ξ x.2 ∂(ν_sel x.1)))
+  hmap_sel : @Measure.map Ωc (ΩE × Sel) mc (@Prod.instMeasurableSpace ΩE Sel mE mSel) sel_c μc =
+    @Measure.compProd ΩE Sel mE mSel μE ν_sel
+  hF_eq : ∀ ωc, πF (Φ1 ωc) = πF (Φ0 ωc)
+  hrej_eq : ∀ ωc, ¬(route (D (sel_c ωc).1) (coarseAux (sel_c ωc).2)).isSome → Φ1 ωc = Φ0 ωc
+  hacc_shift : ∀ ωc, (route (D (sel_c ωc).1) (coarseAux (sel_c ωc).2)).isSome →
+    let γ := γ_fine (sel_c ωc).1 (sel_c ωc).2
+    ∃ (hγ : γ ≠ []) (U : Fin γ.length → Space3) (u : Fin γ.length → Fin 3 → ℤ),
+      (∀ j : Fin γ.length, inFineCube r (γ[j.val]'j.isLt) (U j)) ∧
+      (∀ j : Fin γ.length,
+        let jnext : Fin γ.length :=
+          ⟨(j.val + 1) % γ.length, Nat.mod_lt _ (List.length_pos_of_ne_nil hγ)⟩
+        ‖(U jnext + period3 S (u j)) - U j‖ ≤ 6 * r) ∧
+      X (Φ1 ωc) - X (Φ0 ωc) = S⁻¹ * ∑ j : Fin γ.length,
+        let jnext : Fin γ.length :=
+          ⟨(j.val + 1) % γ.length, Nat.mod_lt _ (List.length_pos_of_ne_nil hγ)⟩
+        ((U jnext + period3 S (u j)) - U j) 0
+
+/-- **Subcritical path-space inputs** along any dilute subcritical subsequence
+`seq : DiluteSubcriticalSeq a ε`, packaged via `SubcriticalBundle`. Assumes both the cited
+`[Pri26]` subcritical constructions (plus positivity of `Re Z_{N,L}(T, 0)`) and the Section 4
+path-space realization interfaces listed on `SubcriticalBundle` (Lemmas 4.1–4.2 and
+Proposition 4.3). Downstream Section 4 deductions (coarse Proposition 3.1 transfer, conditional
+per-level bound (4.7), fine-to-level-1 torus bound `I_fine ≤ (61^3 C₂) b₀ I_1`, downward
+iteration (4.5), equal `𝓕`-marginals, `≥ 1/2` incoming winding shift, two-draw `E[(L_i - 1)²]`
+identity, label-coincidence conditional MGF bound, and `O(1/n)` chi-square assembly) are proved
+in Lean. -/
 def PriceSubcriticalInputs (v : ℝ → ℝ≥0∞) (a : ℝ) : Prop :=
   ∀ ε ∈ Set.Ioo (0 : ℝ) 1, ∀ seq : DiluteSubcriticalSeq a ε,
-    ∃ (A : ℝ) (b0 : ℕ) (C1 C3 c' G2 c1 C4 : ℝ),
-      0 < A ∧ 30 < b0 ∧ 0 ≤ C1 ∧ C1 ≤ (b0 : ℝ) ∧ 0 ≤ C3 ∧ 0 < c' ∧
+    ∃ (A : ℝ) (b0 M_col : ℕ) (A_step B_step C2 G2 c1 C4 : ℝ),
+      ∃ (_hA : 0 < A) (hb0 : 30 < b0),
+      0 < M_col ∧
+      0 ≤ A_step ∧ Real.exp 1 * (M_col : ℝ) * A_step ≤ (b0 : ℝ) ∧
+      0 < B_step ∧ 0 ≤ C2 ∧
       1 ≤ G2 ∧ 0 < c1 ∧ 0 ≤ C4 ∧
-      ∀ p₀ > 0, ∀ κ > 0, ∀ κ0 > 0, κ0 * C3 * (b0 : ℝ) ≤ min (c' / (b0 : ℝ)) κ →
+      ∀ p₀ > 0, ∀ κ > 0, ∀ κ0 > 0,
+      κ0 * ((61 ^ 3 : ℝ) * C2) * (b0 : ℝ) ≤ min (((M_col : ℝ) * B_step)⁻¹ / (b0 : ℝ)) κ →
       ∀ n₀ : ℕ, 40 * 3 ≤ n₀ →
       ∀ (Aux : ℕ → Type) (mAux : ∀ n, MeasurableSpace (Aux n))
+        (_hAuxSB : ∀ n, @StandardBorelSpace (Aux n) (mAux n))
         (ν : ∀ (n : ℕ) [NeZero n], @Measure (Aux n) (mAux n)),
       (∀ (n : ℕ) [NeZero n], IsProbabilityMeasure (ν n)) →
       ∀ route_family : ∀ (n : ℕ) [NeZero n], n₀ ≤ n →
@@ -411,69 +714,10 @@ def PriceSubcriticalInputs (v : ℝ → ℝ≥0∞) (a : ℝ) : Prop :=
             IsProbabilityMeasure μW → Measurable[mW] Wmodel →
             (∀ θ : ℝ, ((partitionFunction3 v L T N θ).re : ℂ) =
               (partitionFunction3 v L T N 0).re * complexMGF Wmodel μW (θ * Complex.I)) →
-          ∃ (hn₀n : n₀ ≤ n) (_hn_nz : NeZero n) (Ω : Type) (m H m₀ : MeasurableSpace Ω) (μ : Measure[m₀] Ω),
-            IsProbabilityMeasure μ ∧ m ≤ m₀ ∧ H ≤ m₀ ∧
-            ∃ (D : Ω → Finset (Lorus n)), Measurable[m₀] D ∧
-              HasExpBadBound μ D p₀ ∧
-            ((@Measure.prod Ω (Aux n) m₀ (mAux n) μ (ν n)).real
-                {x | route_family n hn₀n (D x.1) x.2 = none} ≤ 1 / 2 →
-             let ν2 : @Measure (Aux n × Aux n) (@Prod.instMeasurableSpace _ _ (mAux n) (mAux n)) :=
-               @Measure.prod (Aux n) (Aux n) (mAux n) (mAux n) (ν n) (ν n)
-             ∫ x in {x : Ω × (Aux n × Aux n) |
-                 (route_family n hn₀n (D x.1) x.2.1).isSome ∧
-                 (route_family n hn₀n (D x.1) x.2.2).isSome},
-               (Real.exp (κ * ((match route_family n hn₀n (D x.1) x.2.1,
-                   route_family n hn₀n (D x.1) x.2.2 with
-                 | some γ, some γ' => encounterCount 1 γ γ'
-                 | _, _ => 0 : ℕ) : ℝ)) - 1)
-               ∂(@Measure.prod Ω (Aux n × Aux n) m₀ (@Prod.instMeasurableSpace _ _ (mAux n) (mAux n)) μ ν2) ≤
-                 C_route / (n : ℝ) →
-             ∃ (W w0 X Y L0 L1 : Ω → ℝ) (G : ℕ → MeasurableSpace Ω) (I : ℕ → Ω → ℝ)
-               (Ifine A0 A1 : Ω → ℝ) (q0 q1 : Ω → ℕ) (E2 : Set Ω)
-               (Cr s03 : ℝ) (k0_del k1_del : Ω → ℕ)
-               (mFree : Ω → ℕ) (Kin Kout : ∀ ω, Fin (mFree ω) → Fin (mFree ω) → ℝ)
-               (fIn fOut : ∀ ω, Equiv.Perm (Fin (mFree ω)) → ℝ),
-               Measurable[m₀] W ∧
-               Measure.map W μ = Measure.map Wmodel μW ∧
-               W = w0 + X + Y ∧ StronglyMeasurable[m] w0 ∧
-               MemLp w0 2 μ ∧ MemLp X 2 μ ∧ MemLp Y 2 μ ∧
-               (∀ᵐ ω ∂μ, matPerm (Kin ω) ≠ 0) ∧ (∀ᵐ ω ∂μ, matPerm (Kout ω) ≠ 0) ∧
-               (μ[X * Y | m] =ᵐ[μ] fun ω =>
-                 ∑ pr : Equiv.Perm (Fin (mFree ω)) × Equiv.Perm (Fin (mFree ω)),
-                   ((∏ i, Kin ω i (pr.1 i)) * (∏ j, Kout ω j (pr.2 j)) /
-                     (matPerm (Kin ω) * matPerm (Kout ω))) * (fIn ω pr.1 * fOut ω pr.2)) ∧
-               (μ[X | m] =ᵐ[μ] fun ω =>
-                 ∑ pr : Equiv.Perm (Fin (mFree ω)) × Equiv.Perm (Fin (mFree ω)),
-                   ((∏ i, Kin ω i (pr.1 i)) * (∏ j, Kout ω j (pr.2 j)) /
-                     (matPerm (Kin ω) * matPerm (Kout ω))) * fIn ω pr.1) ∧
-               (μ[Y | m] =ᵐ[μ] fun ω =>
-                 ∑ pr : Equiv.Perm (Fin (mFree ω)) × Equiv.Perm (Fin (mFree ω)),
-                   ((∏ i, Kin ω i (pr.1 i)) * (∏ j, Kout ω j (pr.2 j)) /
-                     (matPerm (Kin ω) * matPerm (Kout ω))) * fOut ω pr.2) ∧
-               (∀ j, G j ≤ m₀) ∧ (∀ j, G (j + 1) ≤ G j) ∧
-               (∀ j ω, 0 ≤ I j ω) ∧ (∀ j, Measurable[G j] (I j)) ∧
-               (∀ j, ∃ M : ℝ, ∀ ω, I j ω ≤ M) ∧
-               Measurable[H] Ifine ∧ (∀ ω, 0 ≤ Ifine ω) ∧ (∃ M : ℝ, ∀ ω, Ifine ω ≤ M) ∧
-               (∀ ω, Ifine ω ≤ C3 * (b0 : ℝ) * I 1 ω) ∧
-               MeasurableSet[G J] E2 ∧ MeasurableSet[H] E2 ∧
-               (∀ j, 2 ≤ j → j ≤ J → ∀ z, 0 ≤ z → z ≤ c' / (b0 : ℝ) →
-                 μ[fun ω => Real.exp (z * I (j - 1) ω) | G j] ≤ᵐ[μ]
-                   fun ω => Real.exp (C1 / (b0 : ℝ) * z * I j ω)) ∧
-               (∫ ω in E2, (Real.exp (κ * I J ω) - 1) ∂μ ≤ C_route / (n : ℝ)) ∧
-               MemLp L0 2 μ ∧ MemLp L1 2 μ ∧
-               (∀ s, MeasurableSet[m] s → ∫ ω in s, L1 ω ∂μ = ∫ ω in s, L0 ω ∂μ) ∧
-               (1 / 2 ≤ ∫ ω, (L1 ω - L0 ω) * X ω ∂μ) ∧
-               0 ≤ Cr * s03 ∧ Cr * s03 ≤ 1 / 2 ∧ 2 * (C4 + 1) * (Cr * s03) ≤ κ0 / 2 ∧
-               Measurable[m₀] A0 ∧ Measurable[m₀] A1 ∧ Measurable[m₀] q0 ∧ Measurable[m₀] q1 ∧
-               (∀ ω, (q0 ω : ℝ) ≤ Ifine ω) ∧ (∀ ω, (q1 ω : ℝ) ≤ Ifine ω) ∧
-               (∀ ω ∈ E2, 0 ≤ A0 ω ∧ (k0_del ω : ℝ) ≤ C4 * Ifine ω ∧
-                 A0 ω ≤ (1 - Cr * s03)⁻¹ ^ k0_del ω * (G2 * (1 - Cr * s03)⁻¹) ^ q0 ω) ∧
-               (∀ ω ∈ E2, 0 ≤ A1 ω ∧ (k1_del ω : ℝ) ≤ C4 * Ifine ω ∧
-                 A1 ω ≤ (1 - Cr * s03)⁻¹ ^ k1_del ω * (G2 * (1 - Cr * s03)⁻¹) ^ q1 ω) ∧
-               (μ[fun ω => G2 ^ q0 ω | H] ≤ᵐ[μ] fun ω => Real.exp (G2 / (c1 * r) * Ifine ω)) ∧
-               (μ[fun ω => G2 ^ q1 ω | H] ≤ᵐ[μ] fun ω => Real.exp (G2 / (c1 * r) * Ifine ω)) ∧
-               (∫ ω, (L0 ω - 1) ^ 2 ∂μ = ∫ ω in E2, (A0 ω - 1) ∂μ) ∧
-               (∫ ω, (L1 ω - 1) ^ 2 ∂μ = ∫ ω in E2, (A1 ω - 1) ∂μ))
+          ∃ (hn₀n : n₀ ≤ n) (_hn_nz : NeZero n),
+            have _hb0_nz : NeZero b0 := ⟨by omega⟩
+            Nonempty (SubcriticalBundle b0 M_col n₀ n J A_step B_step C2 G2 c1 C4 p₀ κ0 S r
+              (Aux n) (ν n) (route_family n hn₀n) ΩW μW Wmodel)
 
 end Subcritical
 

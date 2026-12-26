@@ -35,6 +35,14 @@ public import BoseSuperfluid
 #print axioms BoseSuperfluid.Subcritical.cycle_length_ge
 #check @BoseSuperfluid.lemma_4_2_step
 #print axioms BoseSuperfluid.lemma_4_2_step
+#check @BoseSuperfluid.Subcritical.compProd_map_coarse_eq
+#print axioms BoseSuperfluid.Subcritical.compProd_map_coarse_eq
+#check @BoseSuperfluid.Subcritical.compProd_prod_map_coarse_eq
+#print axioms BoseSuperfluid.Subcritical.compProd_prod_map_coarse_eq
+#check @BoseSuperfluid.Subcritical.fine_encounter_le_level1
+#print axioms BoseSuperfluid.Subcritical.fine_encounter_le_level1
+#check @BoseSuperfluid.Subcritical.condExp_lemma_4_2_step
+#print axioms BoseSuperfluid.Subcritical.condExp_lemma_4_2_step
 #check @BoseSuperfluid.Subcritical.lemma_4_2_full
 #print axioms BoseSuperfluid.Subcritical.lemma_4_2_full
 #check @BoseSuperfluid.Subcritical.sepInd_comp_perm
@@ -45,14 +53,30 @@ public import BoseSuperfluid
 #print axioms BoseSuperfluid.prop_4_3_i
 #check @BoseSuperfluid.Subcritical.cyclic_short_lift_sum
 #print axioms BoseSuperfluid.Subcritical.cyclic_short_lift_sum
+#check @BoseSuperfluid.Subcritical.coupled_marginal_eq
+#print axioms BoseSuperfluid.Subcritical.coupled_marginal_eq
+#check @BoseSuperfluid.Subcritical.coupled_winding_shift
+#print axioms BoseSuperfluid.Subcritical.coupled_winding_shift
 #check @BoseSuperfluid.Subcritical.unpinned_overlap_algebra
 #print axioms BoseSuperfluid.Subcritical.unpinned_overlap_algebra
 #check @BoseSuperfluid.Subcritical.label_coincidence_prod_le
 #print axioms BoseSuperfluid.Subcritical.label_coincidence_prod_le
+#check @BoseSuperfluid.Subcritical.two_draw_chi2_fiber
+#print axioms BoseSuperfluid.Subcritical.two_draw_chi2_fiber
+#check @BoseSuperfluid.Subcritical.two_draw_chi2_eq
+#print axioms BoseSuperfluid.Subcritical.two_draw_chi2_eq
+#check @BoseSuperfluid.Subcritical.card_image_inter_eq_filter
+#print axioms BoseSuperfluid.Subcritical.card_image_inter_eq_filter
+#check @BoseSuperfluid.Subcritical.card_inter_le_encounterCount
+#print axioms BoseSuperfluid.Subcritical.card_inter_le_encounterCount
+#check @BoseSuperfluid.Subcritical.label_coincidence_condExp_le
+#print axioms BoseSuperfluid.Subcritical.label_coincidence_condExp_le
 #check @BoseSuperfluid.Subcritical.prop_4_3_ii_assembly
 #print axioms BoseSuperfluid.Subcritical.prop_4_3_ii_assembly
 #check @BoseSuperfluid.thm_1_1_a_step
 #print axioms BoseSuperfluid.thm_1_1_a_step
+#check @BoseSuperfluid.Model3D.beta_uniform_supercritical_ratio
+#print axioms BoseSuperfluid.Model3D.beta_uniform_supercritical_ratio
 #check @BoseSuperfluid.Model3D.planeKernel3_le_free_mul_sub
 #print axioms BoseSuperfluid.Model3D.planeKernel3_le_free_mul_sub
 #check @BoseSuperfluid.Model3D.winding_sq_le_cycleSeries3

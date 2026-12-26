@@ -5,28 +5,41 @@ project:
   description: >-
     Two unconditional compared theorems from the source paper on the superfluid transition
     temperature of the dilute three-dimensional Bose gas, proved using only Lean's three standard
-    axioms with no external hypotheses. (1) Lemma 2.1 (i)-(iii) (`lemma_2_1_concrete`): for every
-    measurable nonnegative radial pair potential v : R -> [0, infty] on the three-dimensional torus
-    (R / L Z)^3 whose untwisted canonical partition function is positive, the twisted canonical
-    partition function Z_{N,L}(T, theta) defined directly via the periodized Dyson-series
-    truncation-limit winding sum is real-valued, and there exists a real random variable W on a
-    probability space (the statement does not assert that W is integer-valued or identify it with
-    Brownian-path winding) such that Z_{N,L}(T, theta) = Z_{N,L}(T, 0) E[e^{i theta W}],
-    E[e^{t W}] <= exp(c beta N t^2 / S^2), and f_s(N, L, T) = L^2 Var(W) / (2 T^{-1} N) =
-    S^2 Var(W) / (2 c beta N) in [0, 1]. (2) Proposition 3.1 (`prop_3_1_closed_routes`): for every
-    R >= 1 and delta_rej in (0, 1), there exist p_0, kappa > 0, C >= 0, and n_0 >= 40(R + 2)
-    depending only on R and delta_rej such that for every n >= n_0 there is a randomized routing
-    kernel on (Z / n Z)^3 outputting simple nearest-neighbor oriented good cycles of exact winding
-    vector (1, 0, 0) with rejection probability at most delta_rej and O(1 / n) exponential
-    encounter excess E[1_{E_2} (exp(kappa J_R(gamma, gamma')) - 1)] <= C / n under every random
-    bad set satisfying P(A subset D) <= p^{|A|} for 0 <= p <= p_0. The library also proves
-    Theorem 1.1(b) given PriceSupercriticalRatio (the ratio bound of [Pri26, Prop. 3], its
-    beta-uniformity argued in Section 5, and positivity of Z_N for large systems), Theorem 1.1(a)
-    given PriceSubcriticalInputs, Theorem 1.1 given PriceSubcriticalInputs and
-    PriceSupercriticalRatio, Corollary 1.2 given both together with PriceBEC and positivity of the
-    untwisted partition function for large systems below some density rho_max > 0, and the
-    discrete/algebraic cores of Section 4; those conditional results stay in the library and are
-    not compared here.
+    axioms with no external hypotheses (partial formalization of the paper). (1) Lemma 2.1 (i)-(iii)
+    (`lemma_2_1_concrete`): for every measurable nonnegative radial pair potential v : R -> [0, infty]
+    on the three-dimensional torus (R / L Z)^3 with explicit untwisted partition-function positivity
+    premise hZ0 : 0 < (partitionFunction3 v L T N 0).re, the twisted canonical partition function
+    Z_{N,L}(T, theta) defined directly via the periodized Dyson-series truncation-limit winding sum
+    is real-valued, and there exists a real random variable W on a probability space (the statement
+    does not assert that W is integer-valued or identify it with Brownian-path winding) such that
+    Z_{N,L}(T, theta) = Z_{N,L}(T, 0) E[e^{i theta W}], E[e^{t W}] <= exp(c beta N t^2 / S^2), and
+    f_s(N, L, T) = L^2 Var(W) / (2 T^{-1} N) = S^2 Var(W) / (2 c beta N) in [0, 1].
+    (2) Proposition 3.1 (`prop_3_1_closed_routes`): for every integer R >= 1 and delta_rej in (0, 1), there
+    exist p_0, kappa > 0, C >= 0, and n_0 >= 40(R + 2) depending only on R and delta_rej such that
+    for every n >= n_0 there is a randomized routing kernel on (Z / n Z)^3 outputting simple
+    nearest-neighbor oriented good cycles of exact winding vector (1, 0, 0) with rejection
+    probability at most delta_rej and O(1 / n) exponential encounter excess
+    E[1_{E_2} (exp(kappa J_R(gamma, gamma')) - 1)] <= C / n under every random bad set satisfying
+    P(A subset D) <= p^{|A|} for 0 <= p <= p_0. Across the 40 mapped declarations in CLAIM_MAP.tsv,
+    35 take no Price inputs (the 2 compared statements, 29 Section 4 deductions including coarse
+    Proposition 3.1 transfer, conditional per-level bound (4.7), I_fine <= (61^3 C_2) b_0 I_1,
+    coupled F-marginal equality, >= 1/2 incoming winding shift, two-draw chi-square identity, and
+    label-coincidence conditional MGF bound, and 4 Section 5 concrete 3D theorems) and 5 take
+    explicit Price hypotheses: Section 5 beta-uniformity (`beta_uniform_supercritical_ratio`) and
+    Theorem 1.1(b) given PriceSupercriticalPointwise (the pointwise/local ratio bound of
+    [Pri26, Prop. 3, Steps 2-6] and positivity of Z_N for large systems), Theorem 1.1(a) given
+    PriceSubcriticalInputs (SubcriticalBundle, which assumes selected consequences of cited [Pri26]
+    subcritical inputs plus Re Z(0) > 0 and this paper's Section 4 path-space realization
+    hypotheses from Lemmas 4.1-4.2 and Proposition 4.3, including scale prerequisites,
+    acceptance-event measurability, parameter-choice inequalities, IsGoodWindingCycle with empty
+    forbidden set and parent cap, conditionally independent common-vertex coincidence indicators
+    with probability at most the reciprocal pool size, nonnegative measurable likelihoods bounded
+    by a common finite constant K_R for each system with unit integral, and deletion-count/overlap
+    bounds), Theorem 1.1 given PriceSubcriticalInputs and PriceSupercriticalPointwise (for every
+    0 < epsilon < 1), and Corollary 1.2 given both together with PriceBEC and eventual positivity
+    hZpos of the untwisted partition function along the thermodynamic limit at every T > 0 for
+    every density 0 < rho < rho_max; those conditional results stay in the library and are not
+    compared here.
   authors: [Dave Goel]
   license: Apache-2.0
   responsible_maintainers: [Dave Goel]
@@ -41,30 +54,36 @@ sources:
   location: https://doi.org/10.5281/zenodo.25365812
   relationship: formalizes
   note: >-
-    Preprint, version 3 (Hexagon 2612.04103). This entry compares the two unconditional core
-    theorems of version 3: Lemma 2.1 (i)-(iii) (`lemma_2_1_concrete`) and Proposition 3.1
-    (`prop_3_1_closed_routes`). The library additionally proves Theorem 1.1(b) given
-    PriceSupercriticalRatio, Theorem 1.1(a) given PriceSubcriticalInputs, Theorem 1.1 given
-    PriceSubcriticalInputs and PriceSupercriticalRatio, Corollary 1.2 given both together with
-    PriceBEC and positivity of the untwisted partition function below some density rho_max > 0,
-    and the Section 4 discrete/algebraic cores.
+    Preprint, version 4 (Hexagon 2612.04103). This entry compares the two unconditional core
+    theorems of version 4: Lemma 2.1 (i)-(iii) (`lemma_2_1_concrete`, with explicit premise
+    hZ0 : 0 < (partitionFunction3 v L T N 0).re) and Proposition 3.1 (`prop_3_1_closed_routes`).
+    Across the 40 mapped declarations, 35 take no Price inputs (the 2 compared theorems, 29
+    Section 4 deductions including `Subcritical/Coupling.lean`, and 4 Section 5 concrete 3D
+    theorems) and 5 take explicit Price hypotheses: Section 5 beta-uniformity
+    (`beta_uniform_supercritical_ratio`) and Theorem 1.1(b) given PriceSupercriticalPointwise,
+    Theorem 1.1(a) given PriceSubcriticalInputs (cited [Pri26] inputs plus Section 4 path-space
+    realization hypotheses and Re Z(0) > 0), Theorem 1.1 given PriceSubcriticalInputs and
+    PriceSupercriticalPointwise, and Corollary 1.2 given both together with PriceBEC and
+    eventual positivity hZpos of the untwisted partition function below some density rho_max > 0.
 - title: "Boundary-connectivity via graph theory"
   authors: [Adam Timar]
-  id: "arXiv:1109.1670"
+  id: "arXiv:0711.1713"
   type: paper
-  location: https://arxiv.org/abs/1109.1670
+  location: https://arxiv.org/abs/0711.1713v2
   relationship: background
   note: >-
-    Proc. Amer. Math. Soc. 141 (2013), 475-480, Theorem 4. Proved in Lean (vendored from
-    openai/math@1581d4cb under Apache-2.0) and used in Proposition 3.1; not a hypothesis.
-- title: "Bose-Einstein condensation in the dilute interacting Bose gas"
+    Proc. Amer. Math. Soc. 141 (2013), 475-480, Theorem 4, finite three-dimensional lattice case.
+    This case is proved in Lean (vendored from openai/math@1581d4cb under Apache-2.0) and used in
+    Proposition 3.1; not a hypothesis.
+- title: "The canonical condensate fraction in the dilute Bose gas"
   authors: [Liam Price]
-  id: "2612.00856"
+  id: "hexagon:2612.00856v1"
   type: paper
   relationship: background
   note: >-
-    Cited background reference [Pri26] for the additional conditional library theorems (Theorem 1.1
-    and Corollary 1.2); not used as a hypothesis in the two compared unconditional theorems.
+    Hexagon 2612.00856v1. Cited background reference [Pri26] for the additional conditional library
+    theorems (Theorem 1.1 and Corollary 1.2); not used as a hypothesis in the two compared
+    unconditional theorems.
 related_formalizations:
 - id: https://github.com/openai/math/commit/1581d4cb
   relationship: builds-on
@@ -106,15 +125,20 @@ summary:
 status:
   completeness: partial
   scope: >-
-    The two compared statements (Lemma 2.1 (i)-(iii) and Proposition 3.1) are proved
-    unconditionally with no external hypotheses and no custom axioms. The library also proves
-    Theorem 1.1(b) given PriceSupercriticalRatio (the ratio bound of [Pri26, Prop. 3], its
-    beta-uniformity argued in Section 5, and positivity of Z_N for large systems), Theorem 1.1(a)
-    given PriceSubcriticalInputs, Theorem 1.1 given PriceSubcriticalInputs and
-    PriceSupercriticalRatio, Corollary 1.2 given both together with PriceBEC (abstract predicate
-    HasBEC) and positivity of the untwisted partition function below some density rho_max > 0, plus
-    the discrete/algebraic cores of Section 4; those conditional statements remain in the library
-    and are not compared in this entry.
+    Partial formalization. The two compared statements (Lemma 2.1 (i)-(iii), with explicit premise
+    hZ0 : 0 < (partitionFunction3 v L T N 0).re, and Proposition 3.1) are proved unconditionally
+    with no external hypotheses and no custom axioms. Across the 40 mapped declarations in
+    CLAIM_MAP.tsv, 35 take no Price inputs (the 2 compared statements, 29 Section 4 deductions
+    including `Subcritical/Coupling.lean`, and 4 Section 5 concrete 3D theorems) and 5 take
+    explicit Price hypotheses: Section 5 beta-uniformity (`beta_uniform_supercritical_ratio`) and
+    Theorem 1.1(b) given PriceSupercriticalPointwise (the pointwise/local ratio bound of
+    [Pri26, Prop. 3, Steps 2-6] and positivity of Z_N for large systems), Theorem 1.1(a) given
+    PriceSubcriticalInputs (which assumes both cited [Pri26] subcritical inputs plus Re Z(0) > 0
+    and this paper's Section 4 path-space realization hypotheses from Lemmas 4.1-4.2 and
+    Proposition 4.3), Theorem 1.1 given PriceSubcriticalInputs and PriceSupercriticalPointwise,
+    and Corollary 1.2 given both together with PriceBEC (abstract predicate HasBEC) and eventual
+    positivity hZpos of the untwisted partition function below some density rho_max > 0; those
+    conditional statements remain in the library and are not compared in this entry.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: [propext, Classical.choice, Quot.sound]
@@ -128,14 +152,18 @@ fidelity:
     In Lemma 2.1, Z_{N,L}(T, theta) is defined directly by the periodized Dyson-series
     truncation-limit winding sum with the twist phase inside; its equality with Tr exp(-H(theta)/T)
     is not proved. The random variable W is existential and real-valued in the statement and is not
-    identified with Brownian-path winding (though the proof builds it on Z). Positivity of Re
-    Z_{N,L}(T, 0) replaces the paper's condition on the configuration space or on S > 2 R_0
-    rho^{1/3}, while the potential v is an arbitrary measurable function into [0, infty]. The
-    sub-Gaussian MGF bound is proved via Trotter grid-kernel simultaneous drift shear and
-    symmetrized semigroup Cauchy-Schwarz / AM-GM rather than an unbounded-operator spectral basis.
+    identified with Brownian-path winding (though the proof builds it on Z). The explicit premise
+    hZ0 : 0 < (partitionFunction3 v L T N 0).re replaces the paper's condition on the configuration
+    space or on S > 2 R_0 rho^{1/3}, while the potential v is an arbitrary measurable function into
+    [0, infty]. The sub-Gaussian MGF bound is proved via Trotter grid-kernel simultaneous drift
+    shear and symmetrized semigroup Cauchy-Schwarz / AM-GM rather than an unbounded-operator
+    spectral basis.
     In Proposition 3.1, the routing kernel depends only on n, R, and delta_rej (not on the law of
-    the bad set), and the simple unit-winding cycle is extracted via a minimum-length unit-winding
-    walk in the exterior-shell detour region. WHAT_TO_READ.md has the details.
+    the bad set), the skeleton argument uses a truncated skeleton and integrated product estimates
+    rather than the printed conditional expectation (3.6), the detour encounter-charging step uses
+    constant 54 in place of 52 in printed (3.9), and the simple unit-winding cycle is extracted via
+    a minimum-length unit-winding walk in the exterior-shell detour region. WHAT_TO_READ.md has the
+    details.
 review:
   status: machine-checked
   reviewers: []
@@ -145,11 +173,11 @@ review:
 alignment:
   namespace: BoseSuperfluid
   statements:
-  - source: "Lemma 2.1 (i)-(iii) (version 3, lines 189-205): exact winding-variance identity, real-valued twisted partition function, sub-Gaussian winding MGF bound, and 0 <= f_s <= 1 on the concrete 3D continuum Bose gas (with Z defined by the Dyson-kernel winding sum and Re Z(0) > 0 assumed)."
+  - source: "Lemma 2.1 (i)-(iii) (version 4, lines 190-206): exact winding-variance identity, real-valued twisted partition function, sub-Gaussian winding MGF bound, and 0 <= f_s <= 1 on the concrete 3D continuum Bose gas (with Z defined by the Dyson-kernel winding sum and explicit premise hZ0 : 0 < (partitionFunction3 v L T N 0).re)."
     lean: BoseSuperfluid.lemma_2_1_concrete
     module: RegistryChallenge
     status: proved
-  - source: "Proposition 3.1 (version 3, lines 272-282): closed winding-(1, 0, 0) good cycles on (Z / n Z)^3 with rejection probability at most delta_rej and O(1 / n) exponential encounter excess for all n >= n_0 and p <= p_0."
+  - source: "Proposition 3.1 (version 4, lines 273-283): closed winding-(1, 0, 0) good cycles on (Z / n Z)^3 with rejection probability at most delta_rej and O(1 / n) exponential encounter excess for all n >= n_0 and p <= p_0."
     lean: BoseSuperfluid.prop_3_1_closed_routes
     module: RegistryChallenge
     status: proved

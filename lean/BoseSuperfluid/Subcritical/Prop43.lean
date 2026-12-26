@@ -77,12 +77,6 @@ theorem cyclic_normalizer_eq {m : ℕ} [NeZero m] (S s₀ : ℝ)
         simpa [sub_add_cancel] using h'))
   · simpa using h2 (a - 1) y hy
 
-/-- Fine cube `v ∈ (ℤ / n_fine ℤ)³` of side length `r` inside `[0, S)³` (`S = n_fine * r`):
-a point `x ∈ Space3` lies in cube `v` if `x c ∈ [r * (v c).val, r * ((v c).val + 1))` for all
-`c : Fin 3`. -/
-def inFineCube {nf : ℕ} (r : ℝ) (v : Lorus nf) (x : Space3) : Prop :=
-  ∀ c : Fin 3, r * ((v c).val : ℝ) ≤ x c ∧ x c < r * (((v c).val : ℝ) + 1)
-
 /-- Cyclic short-lift winding shift (Proposition 4.3(i)):
 let `γ = (v_0, ..., v_{m-1})` be a simple face-adjacent oriented cycle in `(ℤ / nf ℤ)³` of exact
 winding `(1, 0, 0)` with `nf ≥ 41` and `S = nf * r` (`r > 0`), and let `U_j ∈ v_j` for each
