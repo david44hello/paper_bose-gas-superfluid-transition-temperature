@@ -1,13 +1,11 @@
 # Dilute Three-Dimensional Bose Gases Become Superfluid at the Ideal-Gas Condensation Temperature, to Leading Order
 
-**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** v3  
+**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** `v4` (2026-12-26)  
 **Permanent record:** https://mathpreprints.org/QCMUF.CGKEG  
-**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25453248  
-**Preprint (Zenodo, all versions):** https://doi.org/10.5281/zenodo.25365812  
-**Preprint (Hexagon):** https://hexagonmath.org/2612.04103
-
-[Read the paper](paper/bose_gas_superfluid_transition_temperature_v3.pdf) · [LaTeX source](paper/bose_gas_superfluid_transition_temperature_v3.tex)
+**Preprint (Zenodo, v4):** https://doi.org/10.5281/zenodo.25643796  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25365812  
+**Hexagon Math:** https://hexagonmath.org/2612.04103
 
 ## Abstract
 
@@ -15,19 +13,32 @@ We determine, to leading order in the dilute limit, the superfluid transition te
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_bose-gas-superfluid-transition-temperature/tree/v2/lean (checked with `lake comparator` using `nanoda` 0.4.32). 3 of 19 checked statements are proved unconditionally (elementary bounds for Proposition 4.3 and Section 5), and 16 (Theorem 1.1, the two limits in Corollary 1.2, Lemma 2.1, and steps of Lemmas 4.1 and 4.2 and Propositions 3.1 and 4.3) are proved from facts on the many-body model, taken from Price or proved by hand in this paper: the winding identity, spectral form, and winding bounds in Lemma 2.1, the decomposition and conditional independence in Lemma 4.1, the refinement in Lemma 4.2, the grid bound (4.4), the conclusions of Propositions 3.1 and 4.3 and the bounds behind them, the ratio bound in Equation 5.1, and the cycle expansion in Section 5, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The construction of the many-body model, Theorem 1.1, Corollary 1.2, Lemmas 2.1, 4.1, and 4.2, and Propositions 3.1 and 4.3 are not formalized as stated.
+Lean 4 source: https://github.com/david44hello/paper_bose-gas-superfluid-transition-temperature/tree/main/lean (2 unconditional core statements checked with lake comparator and nanoda 0.4.32). Lemma 2.1 (i)–(iii) (BoseSuperfluid.lemma_2_1_concrete, on the concrete 3D periodized Dyson-kernel winding sum with Re Z(0) > 0, without stating that W is integer-valued or Brownian-path winding) and Proposition 3.1 (BoseSuperfluid.prop_3_1_closed_routes, on (Z/nZ)^3) are proved unconditionally with zero external hypotheses, zero own steps assumed, and no custom axioms, and are compared in RegistryChallenge.lean and comparator.json. Across the 28 mapped declarations in CLAIM_MAP.tsv (no custom axioms, no native_decide): 24 declarations do not use the three Price hypotheses—the 2 compared statements, 18 discrete/algebraic/combinatorial cores of Section 4 (several of which are implications taking steps of Section 4 as hypotheses, such as (4.7), equal F-marginals, and the chi-square bounds), and 4 Section 5 concrete 3D cycle-expansion and winding-moment theorems (two of which assume Re Z(0) > 0)—and 4 conditional declarations (Theorem 1.1(a), Theorem 1.1(b) for rho < rho_0(epsilon) and all sufficiently large L along N/L^3 -> rho, Theorem 1.1, and Corollary 1.2, for hard spheres of diameter a > 0 or bounded measurable nonnegative radial finite-range pair potentials with scattering length a > 0, omitted from RegistryChallenge.lean) are proved from published theorems of Price [Pri26] (Proposition 3, Lemma 10, Eq. (75) coarse bad-set bound, Sections 8.2, 9.1–9.3, 10, 11.2–11.3, and Corollary 2) together with path-space coupling steps of this paper's Section 4 proof including transfer of the Proposition 3.1 excess bound to the coarse count I_J (PriceSubcriticalInputs), Section 5 beta-uniformity and partition-function positivity (PriceSupercriticalRatio), and an abstract predicate HasBEC (PriceBEC), passed as theorem inputs (not formalized in Lean, and not custom axioms). Not formalized: the Hamiltonian operator H_{N,L}(theta) and its Hilbert-space trace, Feynman–Kac Brownian-bridge path measures, the canonical one-body reduced density matrix for Bose–Einstein condensation, and the unformalized cited and Section 4/5 inputs listed above.
+
+Theorem numbers as in version 4 of the paper.
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_bose-gas-superfluid-transition-temperature/
+
+## Contents
+
+- `paper/bose_gas_superfluid_transition_temperature_v4.pdf`: the paper (v4, 19 pages).
+- `paper/bose_gas_superfluid_transition_temperature_v4.tex`: its LaTeX source.
+- `lean/`: the Lean 4 formalization.
+- `SHA256SUMS`: checksums of the files.
+
+Earlier versions remain available at their tags.
 
 ## License
 
-- **Manuscript and LaTeX source (`paper/`):** Copyright © 2026 Dave Goel. All rights reserved.
-- **Lean 4 formalization (`lean/`, `comparator/`):** Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE), [`LICENSE-APACHE`](LICENSE-APACHE), and [`NOTICE`](NOTICE).
+- The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now, and for the files of other public libraries in `lean/` their authors, see `NOTICE`. Apache License, Version 2.0.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
 
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
-- **`v3`** — [`timestamps/v3/TIMESTAMP_PROOF.md`](timestamps/v3/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v3/SHA256SUMS.txt`](timestamps/v3/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-23 03:11:18 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981266** (`2026-12-23 03:27:48 UTC`)
+- **`v3`** — [`timestamps/v3/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_bose-gas-superfluid-transition-temperature/blob/main/timestamps/v3/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v3/SHA256SUMS.txt`](https://github.com/david44hello/paper_bose-gas-superfluid-transition-temperature/blob/main/timestamps/v3/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-23 03:11:18 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981266** (`2026-12-23 03:27:48 UTC`)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 
