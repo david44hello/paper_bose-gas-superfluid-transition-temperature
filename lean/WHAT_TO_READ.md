@@ -1,69 +1,67 @@
 # What to read
 
-This folder proves in Lean 4 the deductions by which the paper obtains Theorem 1.1 and Corollary 1.2 from finite-volume facts about the dilute Bose gas, and the analytic and probabilistic steps that the paper proves along the way. The many-body model itself (the twisted Hamiltonian on the torus, the trace of its heat semigroup, and the Feynman–Kac path measure of Brownian bridges) is not built in Lean: Lean's library has no unbounded Schrödinger operators with trace-class heat semigroups and no Feynman–Kac path measures. The results are therefore stated for an arbitrary twisted partition function `Z(θ)`, and the finite-volume facts that rest on the model enter as explicit, named hypotheses. No theorem uses an axiom other than Lean's three standard axioms `propext`, `Classical.choice` and `Quot.sound`, and there are no custom axioms. [CLAIM_MAP.tsv](CLAIM_MAP.tsv) maps the claims of the paper to their theorems, or says that a claim is not formalized.
+This folder formalizes in Lean 4 the concrete three-dimensional continuum Bose gas model on `(ℝ / Lℤ)³` and the discrete three-dimensional torus `(ℤ / nℤ)³` for *Dilute Three-Dimensional Bose Gases Become Superfluid at the Ideal-Gas Condensation Temperature, to Leading Order* (version 3). Every theorem in this library is checked by Lean's kernel using only the three standard axioms `propext`, `Classical.choice`, and `Quot.sound`, with no custom axioms. [CLAIM_MAP.tsv](CLAIM_MAP.tsv) maps each claim of version 3 of the paper to its Lean declarations and records its exact scope.
+
+The comments above the compared theorems name all hypotheses. All other comments of the library, also those at the head of a file, are short descriptions. They do not always repeat each hypothesis. What is proved is the Lean statement below the comment.
 
 ## The definitions
 
-`BoseSuperfluid/Defs/Basic.lean`:
+All definitions appearing in the compared statements live in [BoseSuperfluid/Defs/Basic.lean](BoseSuperfluid/Defs/Basic.lean) and are repeated verbatim (importing only Mathlib) in [RegistryChallenge.lean](RegistryChallenge.lean):
 
-- `zeta32` is `ζ(3/2) = Σ_{k≥1} k^{-3/2}` and `Tid ρ` is `T_id(ρ) = 4π (ρ/ζ(3/2))^{2/3}` (equation (1.3)), in units `ħ = 2m = k_B = 1`.
-- `freeEnergy Z T θ` is `F(θ) = -T log Z(θ)`, and `superfluidFraction Z N L T` is `f_s(N, L, T) = (L²/(2N)) ∂²F/∂θ²` at `θ = 0` (equation (1.2)), for a twisted partition function `Z : ℝ → ℝ`.
-- `thermoLimit ρ` is the thermodynamic limit `L → ∞`, `N/L³ → ρ`, as a filter on pairs `(N, L)`. A `liminf`, a `limsup` or an "eventually" along it is the paper's limit along all such sequences.
-- `boxS ρ L = L ρ^{1/3}`, `cConst = 1/(4π)` and `betaR ρ T = 4π ρ^{2/3}/T` are the rescaled `S`, `c` and `β` of equation (2.1).
-- `TsMinus fs ρ` and `TsPlus fs ρ` are `T_s^-(ρ)` and `T_s^+(ρ)` of Corollary 1.2. Lean's `sSup` of the empty set is 0, as in the paper. Lean's `sSup` of an unbounded set is also 0; for small densities the two sets are nonempty and bounded, which is all the corollary uses.
-- `wnorm w` is the Euclidean length of a winding vector `w ∈ ℤ³`, `gamma0 β z = (1/2) √(2π |log z|/β)` is the rate `γ₀` of Section 5, and `cycleSeries` is the right side of the cycle-expansion bound for `E[W²]` in Section 5.
+- **Concrete 3D continuum Bose gas (`Space3`, `period3`, `cell3`, `torusNorm3`, `heat3`):**
+  - `IsHardSphere a v`: hard spheres of exclusion diameter `a > 0`, encoded as `v(r) = ∞` for `r ≤ a` and `0` for `r > a`.
+  - `IsSoftPotential v R₀ a` and `IsScattering3 v f a`: bounded, measurable, nonnegative, radial, finite-range pair potential with positive s-wave scattering length `a > 0`.
+  - `IsAdmissibleInteraction v a`: either type (i) hard spheres or type (ii) soft repulsive finite-range pair potential.
+  - `energy3`, `freeKernel3`, `dyson3`, `boundedKernel3`, `planeKernel3`: the 3D interacting heat kernel constructed via the Dyson perturbation series for truncated potentials `min(v, m)` and monotone truncation infimum as `m → ∞`.
+  - `gibbsKernel3`, `partitionFunction3 v L T N θ`: the periodized Dyson-kernel twisted winding sum on the symmetric `N`-boson configuration space over `(ℝ / Lℤ)³` (the Hamiltonian operator `H_{N,L}(θ)` and its Hilbert-space trace are not defined in Lean; equality of this winding sum with `Tr(exp(-H_{N,L}(θ) / T))` is outside the formalization).
+  - `superfluidFraction3 v L T N`: the concrete finite-volume superfluid fraction `(L² / (2N)) ∂²/∂θ² (-T log Re Z_{N,L}(T, θ)) |_{θ = 0}` of equation (1.2).
+- **Thermodynamic quantities:** `zeta32`, `Tid ρ`, `thermoLimit ρ`, `boxS ρ L`, `cConst = 1 / (4π)`, `betaR ρ T`, `TsMinus`, `TsPlus`, `wnorm`, `gamma0`, `cycleSeries`.
+- **Discrete 3D torus (`BoseSuperfluid.Routes`):** `Lorus n = (ℤ / nℤ)³`, `torusDist`, `intNearest`, `isNearestStepOnTorus`, `IsGoodWindingCycle D γ`, `encounterCount R γ γ'`, and `HasExpBadBound μ D p` (equations (3.1)–(3.2)).
+- **Hierarchical grid and cited `[Pri26]` interfaces (`BoseSuperfluid.Subcritical`):** `matPerm`, `gridJHi`, `gridN`, `gridH`, `gridJ`, `gridR`, `DiluteSubcriticalSeq`, `PriceSupercriticalRatio`, `PriceSubcriticalInputs`, and `PriceBEC`.
 
-The finite-volume facts that rest on the model, for one system `(N, L, T)`:
+## Compared unconditional theorems (`RegistryChallenge.lean` / `comparator.json`)
 
-- `WindingInputs`: Lemma 2.1 (i)–(ii). A probability space carries a random variable `W` with `Z(θ) = Z(0) E[e^{iθW}]` for real `θ`, `Z(0) > 0`, every `E[e^{tW}]` finite, and `E[e^{tW}] ≤ exp(c β N t²/S²)`.
-- `SubcriticalInputs`: Lemma 2.1 (i)–(ii) for `W`; the decomposition `W = w₀ + X + Y` of Lemma 4.1 with `w₀` measurable for the conditioning σ-algebra `𝓕` and `X`, `Y` conditionally uncorrelated given `𝓕` (the paper's conditional independence implies this); and the two densities `L₀`, `L₁` of Proposition 4.3 with `E[(L_i - 1)²] ≤ C₀/n`, `E[(L₁ - L₀) E[X | 𝓕]] = 0` and `E[(L₁ - L₀) X] ≥ 1/2`.
-- `SupercriticalInputs`: Lemma 2.1 (i)–(ii) for `W` and the cycle-expansion bound `E[W²] ≤ cycleSeries` of Section 5.
-- The ratio bound (5.1), `Z_{N-k}/Z_N ≤ C₁ z^k` for `1 ≤ k ≤ N` with `z ∈ (0, 1)`, enters as a hypothesis of the theorems that use it. The paper reads it from the proof of [Pri26, Proposition 3, Steps 2–6].
+1. **Lemma 2.1 (i)–(iii)** (`BoseSuperfluid.lemma_2_1_concrete`) — **unconditional (no external hypotheses).**
+   Built from `BoseSuperfluid/Model3D/{TrotterHeat3,TrotterComp3,TrotterTerms3,TrotterLimit3,Trotter3,GasLimitKernels3,GasLimitSums3,GasLimitDeriv3,GasLimitTrace3,GasLimitPartition3,Winding3D}.lean` and `Proofs/Curvature.lean`. Proves that for every measurable nonnegative `v : ℝ → [0, ∞]`, `L, T, ρ > 0`, `N > 0` with `(partitionFunction3 v L T N 0).re > 0`, `partitionFunction3 v L T N θ` is real-valued, and there exists a real random variable `W` on a probability space (the proof constructs `W` supported on `ℤ`, though the statement quantifies existentially over a real random variable and does not identify `W` with Brownian-path winding) such that `Z_{N,L}(T, θ) = Z_{N,L}(T, 0) E[e^{i θ W}]`, `E[e^{t W}] ≤ exp(c β N t² / S²)` (proved via Trotter grid-kernel simultaneous drift shear and symmetrized semigroup Cauchy–Schwarz / AM–GM), and `superfluidFraction3 v L T N = L² Var(W) / (2 T⁻¹ N) = S² Var(W) / (2 c β N) ∈ [0, 1]`.
 
-## Proved
+2. **Proposition 3.1** (`BoseSuperfluid.prop_3_1_closed_routes`) — **unconditional (no external hypotheses).**
+   Built from `BoseSuperfluid/Vendor/OAI/{Vertex,StarOffsets,RoundBox}.lean` (Apache-2.0 vendored Timár 3D exterior-shell connectivity from `openai/math@1581d4cb`, adapted to Lean v4.35.0 with narrowed Mathlib imports), `BoseSuperfluid/Routes/{Defs,Skeleton,ShellDetours,Prop31}.lean`, and `Proofs/Elementary.lean`. Proves the folded translated `2^{-ℓ/4}` dyadic skeleton first-moment and conditional future-sum bounds (3.5)–(3.7), deterministic skeleton encounter comparisons (3.8), exterior `∗`-shell detours around bad clusters, minimum-length unit-winding simple cycle extraction, encounter charging (3.9), DFS rooted lattice-animal counting, unconditional rejection bound `≤ δ_rej`, and disjoint-cluster animal expansion yielding `E[1_{E₂}(e^{κ J_R(γ, γ')} - 1)] ≤ C / n`.
 
-Each item names the theorem, what it assumes beyond its own variables, and what it proves. "Model input" marks a hypothesis that rests on the many-body model and is not formalized.
+## Additional conditional theorems proved in the library (`BoseSuperfluid/Paper/Statements.lean`)
 
-Deductions of the main results:
+These four theorems are proved in the library (checked by `check.sh` and `PrintAxioms.lean`) and are not included in `RegistryChallenge.lean` / `comparator.json`:
 
-- **Theorem 1.1** (`thm_1_1`). Model inputs, for all large systems in the two temperature regimes at sufficiently small density: `SubcriticalInputs` with `n ≥ κ S` (equation (4.4)) for `0 < T ≤ (1 - ε) T_id(ρ)`; the ratio bound (5.1) and `SupercriticalInputs` for `T ≥ (1 + ε) T_id(ρ)`. Proves: for each `ε ∈ (0, 1)` one `ρ₀ > 0` such that for `0 < ρ < ρ₀`, `liminf f_s > 0` in the first regime, and `0 ≤ f_s ≤ C L⁵ e^{-γL}` for large systems with `f_s → 0` in the second.
-- **Theorem 1.1(a)** (`thm_1_1_a`) and **Theorem 1.1(b)** (`thm_1_1_b`): the same at one density and one temperature, with the same model inputs.
-- **Corollary 1.2, the two transition-temperature limits** (`cor_1_2`). Assumes: `0 ≤ f_s ≤ 1` for large systems at every density below some `ρ_max > 0`, and the conclusions of Theorem 1.1 (a) and (b) for every `ε`. Proves: `T_s^±(ρ)/T_id(ρ) → 1` as `ρ ↓ 0`. No model input.
-- **Corollary 1.2 for the superfluid fraction** (`cor_1_2_model`). Model inputs: those of Theorem 1.1 for every `ε`, and `WindingInputs` at every temperature for all large systems below some density. Proves: the same limits for `f_s` defined from `Z`.
+3. **Theorem 1.1(b)** (`BoseSuperfluid.thm_1_1_b_concrete`) — **conditional only on `PriceSupercriticalRatio` (`[Pri26, Section 2, Proposition 3, Steps 2–6]`).**
+   Built from `BoseSuperfluid/Model3D/{CycleSum3,CycleExpansion3D}.lean` and `Proofs/{Series,Transition}.lean`. Proves repulsive interaction monotonicity decoupling `planeKernel3_le_free_mul_sub`, exact free `k`-cycle 3D Gaussian convolution, `E[W²] ≤ cycleSeries` on the concrete 3D Bose gas, and `0 ≤ superfluidFraction3 v L T N ≤ C L⁵ e^{-γ L}` and `superfluidFraction3 v L T N → 0` for `T ≥ (1 + ε) T_id(ρ)`.
 
-Steps of the proofs:
+4. **Theorem 1.1(a)** (`BoseSuperfluid.thm_1_1_a_concrete`) — **conditional on `PriceSubcriticalInputs`.**
+   Built from `BoseSuperfluid/Subcritical/{Lemma41,Lemma42,Prop43,Theorem11a}.lean`, `Routes/Prop31.lean`, `Model3D/Winding3D.lean`, and `Proofs/{Variance,Deepening,Overlap,Transition}.lean`. Actively invokes `extract_dilute_subsequence`, `windingInputs_concrete` (via `Measure.map W μ = Measure.map Wmodel μW`), `prop_3_1_closed_routes_proof`, `grid_scale_bounds`, `lemma_4_1_from_perm_factorization`, `lemma_4_2_full`, `prop_4_3_i_proof`, `unpinned_overlap_algebra`, `prop_4_3_ii_assembly`, and `thm_1_1_a_proof`.
 
-- **Lemma 2.1(i)** (`lemma_2_1_i`). Assumes: `E[e^{tW}] < ∞` for all real `t`, and an entire `Φ` with `Φ(-it) = Z_N E[e^{tW}]`. Proves: `Φ(θ) = Z_N E[e^{iθW}]` for every complex `θ`. The existence of such a `Φ` is the spectral form (2.8), a model input.
-- **Lemma 2.1(ii)** (`lemma_2_1_ii`). Assumes: the spectral form (2.8), `Z_N E[e^{tW}] = e^{κt²} Σ_α w_α e^{itφ_α}` with `w_α ≥ 0` summing to `Z_N` (a model input). Proves: `E[e^{tW}] ≤ e^{κt²}`.
-- **Lemma 2.1(iii)** (`lemma_2_1_iii`). Assumes: (2.5) and (2.6) for `W`, and `T L² = S²/(cβ)`. Proves: `f_s = L² Var(W)/(2 β_ph N) = S² Var(W)/(2cβN)` and `0 ≤ f_s ≤ 1`.
-- **Lemma 4.1** (`lemma_4_1_condIndep`, `lemma_4_1`). Assumes: `X`, `Y` square-integrable and conditionally independent given `𝓕` on a standard Borel space; `W = w₀ + X + Y` with `w₀` square-integrable and measurable for `𝓕`. Proves: `E[XY | 𝓕] = E[X | 𝓕] E[Y | 𝓕]` almost surely, and the variance inequality (4.3), `Var(W) ≥ E[Var(W | 𝓕)] = E[Var(X | 𝓕)] + E[Var(Y | 𝓕)] ≥ E[Var(X | 𝓕)]`. The augmented law, the decomposition and the conditional independence themselves are model inputs.
-- **Lemma 4.2, the per-level bound for one law** (`lemma_4_2_step`). Assumes: `M > 0`, `b₀ > 0`, `z ≥ 0`; the child-level encounters split into `M` color classes of `n` terms, independent within a class, each in `[0, B b₀]` with mean at most `A/b₀`; and `M z B b₀ ≤ 1`. Proves: `E[e^{z I}] ≤ exp((e M A/b₀) z n)`, with no additive (terminal) term; this is (4.7) with `n = I_j`, `C₁ = e M A` and, for `B > 0`, `c' = 1/(M B)`. The coloring and its independence for the conditional laws of the refinement are model inputs.
-- **Lemma 4.2** (`lemma_4_2`). Model inputs: the coarse bound (4.6) (the output of Proposition 3.1) and the per-level bound (4.7), over a decreasing chain of σ-algebras. Also assumes: bounded nonnegative counts `I_j`, the acceptance event `E₂` measurable for `𝒢_J`, the fine-count comparison `0 ≤ I ≤ C₃ b₀ I_1`, `0 ≤ C₁ ≤ b₀`, and the small parameter `κ₀ C₃ b₀ ≤ min(c'/b₀, κ)`. Proves: (4.5), by iterating (4.7) from level 2 to level `J` (no iteration when `J = 1`).
-- **Proposition 4.3(i)** (`prop_4_3_i`). Assumes: `X`, `L₀`, `L₁` square-integrable, and identical `𝓕`-marginals of the two copies, `E[L₁ 1_s] = E[L₀ 1_s]` for every `s ∈ 𝓕`. Proves: `E[(L₁ - L₀) E[X | 𝓕]] = 0`.
-- **Proposition 4.3(ii)** (`prop_4_3_ii`, `prop_4_3_ii_bounds`). Model inputs: the double-draw identity `E[(L - 1)²] = E[1_{E₂}(A - 1)]` for the overlap integral `A`, the overlap bound `0 ≤ A ≤ e^{aI} G^q` on `E₂` with `G ≥ 1`, and the coincidence bound `E[G^q | 𝓗] ≤ e^{bI}`, with `a, b ≥ 0`, `a + b ≤ κ₀`, `0 ≤ q ≤ I ≤ M`, and `I` and `E₂` measurable for `𝓗`. Proves: `E[(L - 1)²] ≤ E[1_{E₂}(e^{κ₀ I} - 1)]`; with `lemma_4_2` this is (4.9). The two scalar bounds of the last step are `prop_4_3_ii_bounds`.
-- **The Cauchy–Schwarz step in the proof of Theorem 1.1(a)** (`thm_1_1_a_step`). Assumes: `X`, `L₀`, `L₁` square-integrable and the conclusions of Proposition 4.3. Proves: `E[Var(X | 𝓕)] ≥ n/(16 C₀)`.
-- **Proposition 3.1, the exponential expansion in Step 1** (`prop_3_1_step1`). Assumes: `0 ≤ X_t ≤ 1`, the ordered-moment bound and `(e^θ - 1) B ≤ 1/2`. Proves: equation (3.7).
-- **Section 5** (`sec5_winding_sq`, `sec5_series_bound`). Proves: `W² ≤ N Σ_j |w(C_j)|²`, and the series bound `C e^{-γ₀ S}` for `S ≥ 1`. No model input.
+5. **Theorem 1.1** (`BoseSuperfluid.thm_1_1_concrete`) — combines `thm_1_1_a_concrete` and `thm_1_1_b_concrete` with `ρ₀ = min ρ₁ ρ₂`.
 
-## Not formalized
+6. **Corollary 1.2** (`BoseSuperfluid.cor_1_2_concrete`) — combines `superfluidFraction3_bounds`, `thm_1_1_concrete`, `cor_1_2_proof`, and `PriceBEC HasBEC` (`[Pri26, Corollary 2]`).
 
-The many-body model and every fact that rests on it: the spectral form (2.8) and the twisted trace of Lemma 2.1; the augmented law, decomposition and conditional independence of Lemma 4.1; the multiscale refinement of Lemma 4.2, with the coloring of the encounters and its conditional independence; the coupled copies of Proposition 4.3, the shift `E[(L₁ - L₀) X] ≥ 1/2`, the double-draw identity and the overlap and coincidence bounds (the paper's closed-cycle and unpinned adaptations of [Pri26, Equations (76) and (80)]); the cycle-expansion bound of Section 5. Proposition 3.1 is not formalized: the discrete routing construction on `(ℤ/nℤ)³` uses [OAI26, Lemmas 8.3–8.4] and [Tim13, Theorem 4]. The coexistence of superfluidity with Bose–Einstein condensation in Corollary 1.2 rests on [Pri26, Corollary 2] and is not formalized here.
+## Proved supporting theorems of Section 4 (`BoseSuperfluid/Subcritical/*` and `Proofs/*`)
 
-## Where a Lean proof takes another route
+- `Subcritical.extract_dilute_subsequence`: Section 4.1 contradiction subsequence extraction for `(β_k, β_k u_k)`.
+- `Subcritical.short_lift_unique`: uniqueness of the short torus lift for `10r`-confined arms when `S > 40r`.
+- `Subcritical.perm_sum_factorize`, `perm_prod_uncorr`, `lemma_4_1_from_perm_factorization`, `lemma_4_1_condIndep`: bipartite permanent factorization, conditional uncorrelatedness, and the variance inequality (4.3).
+- `Subcritical.grid_scale_bounds`, `cycle_distinct_pred_succ`, `cycle_length_ge`, `lemma_4_2_step`, `lemma_4_2_full`: hierarchical `b₀`-grid scaling (4.4), zero-terminal-block closed-cycle geometry, per-level coloring bound (4.7), and downward iteration to (4.5).
+- `Subcritical.sepInd_comp_perm`, `cyclic_normalizer_eq`, `prop_4_3_i`, `cyclic_short_lift_sum`: unordered-set `s₀`-separation invariance, equal conditional normalizers for Copy 0 and Copy 1, marginal identity `E[(L₁ - L₀) E[X | 𝓕]] = 0`, and exact cyclic short-lift winding shift `∑_j (Δ_j)_0 = S`.
+- `Subcritical.unpinned_overlap_algebra`, `label_coincidence_prod_le`, `prop_4_3_ii_assembly`, `thm_1_1_a_step`: check-deletion exponential algebra, independent label-coincidence MGF bound, quantifier-order chi-square assembly, and Cauchy–Schwarz variance lower bound.
 
-- **Lemma 2.1(iii).** The paper obtains `E[W] = 0` from the reflection symmetry `W ≐ -W`. Lean obtains `E[W] = 0` and `Var(W) ≤ 2cβN/S²` from the sub-Gaussian bound (2.6) alone: the moment generating function is at most `e^{κt²}` and equals 1 at `t = 0`, so its derivative at 0 vanishes and its second derivative at 0 is at most `2κ`.
-- **The Cauchy–Schwarz step of Theorem 1.1(a).** Lean integrates the pointwise inequality `(a - b)g ≤ t((a - 1)² + (b - 1)²) + g²/(2t)` with `t = n/(8C₀)`; the constant `n/(16C₀)` is the same.
-- **Lemma 4.2, the per-level bound.** The paper applies Hölder's inequality across the color classes; Lean uses Jensen's inequality for the average of the class exponentials, which allows any dependence between classes.
-- **Corollary 1.2.** Lean does not use `T_s^- ≤ T_s^+`. Both temperatures are bounded above by `(1 + ε) T_id(ρ)` directly from Theorem 1.1(b), since `f_s → 0` there; `(1 - ε) T_id(ρ)` lies in both defining sets, by Theorem 1.1(a) and `liminf ≤ limsup`.
+## What remains outside Lean (explicit typed hypotheses)
 
-## Comparing the statements
+Lean's library has no Feynman–Kac Brownian-bridge path measure, formalization of Liam Price `[Pri26]`, or canonical one-body reduced density matrix for Bose–Einstein condensation:
 
-[../comparator/Challenge.lean](../comparator/Challenge.lean) repeats the statements of `Paper/Statements.lean` with their proofs left open. See [../comparator/README.md](../comparator/README.md).
+- `PriceSupercriticalRatio` enters as a typed hypothesis for `[Pri26, Section 2, Proposition 3, Steps 2–6]` (including its `β`-uniformity argued in Section 5).
+- `PriceSubcriticalInputs` enters as a typed hypothesis encapsulating `[Pri26, Lemma 10, Sections 8.2, 9.1–9.3, 10, 11.2–11.3]` together with the path-space coupling steps of Section 4 linking the continuum Brownian-bridge law to `W = w₀ + X + Y`, bipartite permanent conditional expectations, multiscale portal counts `I_j`, and coupled cyclic-reassignment densities `(L₀, L₁)`.
+- `PriceBEC` enters as a typed hypothesis for `[Pri26, Corollary 2]` on an abstract predicate `HasBEC : ℝ → ℝ → Prop`.
 
-## How this release was checked
+## Comparing the statements and verification
 
-We built the project from a clean checkout with Lean 4.35.0 and the pinned Mathlib release. For all 19 theorems, `#print axioms` reported only `propext`, `Classical.choice` and `Quot.sound`.
+[RegistryChallenge.lean](RegistryChallenge.lean) repeats the definitions from `BoseSuperfluid/Defs/Basic.lean` and the two unconditional headline statements (`lemma_2_1_concrete` and `prop_3_1_closed_routes`) with open proof bodies, importing Mathlib only. [RegistrySolution.lean](RegistrySolution.lean) imports `BoseSuperfluid`, and [comparator.json](comparator.json) configures `lake comparator` with `enable_nanoda: true`.
 
-`leanchecker` replayed the compiled library. All seven checker runs on the full declaration export passed, using Lean's default and paranoid kernels, Lean4Lean, con-leche, con-ron, the bundled NanoDa and NanoDa 0.4.32.
+We built the project with Lean 4.35.0 and Mathlib v4.35.0. For all 28 declarations audited in `CLAIM_MAP.tsv` and listed in `PrintAxioms.lean`, `#print axioms` reported only `propext`, `Classical.choice`, and `Quot.sound`.
 
-`lake comparator` accepted all 19 statements in standard and `--paranoid` modes, with NanoDa 0.4.32. Comparator checks the proofs against the Lean statements. We checked the statements and definitions separately against the paper.
+`lake comparator --config=comparator.json` and `lake comparator --config=comparator.json --paranoid` accepted both compared statements using Lean's default kernel, Lean's paranoid kernel, NanoDa 0.4.32, Lean4Lean, con-ron, and con-leche. Comparator verifies that the proved theorems match the Lean statements in `RegistryChallenge.lean` using only the permitted axioms; correspondence with the paper was checked separately.

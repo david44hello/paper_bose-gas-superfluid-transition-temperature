@@ -2,3 +2,4 @@
 module
 
 public import BoseSuperfluid.Paper.Statements
+public import BoseSuperfluid.Paper.Supporting
